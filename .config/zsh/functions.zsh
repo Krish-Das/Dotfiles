@@ -1,65 +1,145 @@
-#!/bin/sh
-# vim:fileencoding=utf-8:ft=sh
+#!/usr/bin/env zsh
+# vim:fileencoding=utf-8:ft=zsh
 
-# █▀▀ █░█ █▄░█ █▀▀ ▀█▀ █ █▀█ █▄░█ █▀
-# █▀░ █▄█ █░▀█ █▄▄ ░█░ █ █▄█ █░▀█ ▄█
+_has()  { command -v "$1" >/dev/null 2>&1; }
+_warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
+_err()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; }
 
+ls() {
+  if _has eza; then
+    eza --group-directories-first "$@"
+  else
+    _warn "eza is not installed; using ls"
+    command ls "$@"
+  fi
+}
+
+tree() {
+  if _has eza; then
+    eza -T "$@"
+  else
+    _warn "eza is not installed; using ls"
+    command ls "$@"
+  fi
+}
+
+# Search for a package in the pacman repos and the AUR
 S() {
-  package_name="$1"
+  local pkg="$1"
 
-  if [ -z "$package_name" ]; then
-    echo "Please provide a package name to search."
+  if [[ -z $pkg ]]; then
+    _err "usage: S <package>"
     return 1
   fi
 
-  echo "Searching in Pacman repository:"
-  pacman -Ss "$package_name"
+  echo "Searching in pacman repositories:"
+  pacman -Ss -- "$pkg"
 
   echo
-  echo "Searching in AUR (via yay):"
-  yay -Ss "$package_name"
+  if _has yay; then
+    echo "Searching in AUR (via yay):"
+    yay -Ss -- "$pkg"
+  else
+    _warn "yay is not installed; skipping AUR search"
+  fi
 }
 
-# Edit files from $HOME, $HOME/.config and $HOME/.local/bin directory
+# Load bun completions on demand
+buncomp() {
+  local file="${BUN_INSTALL:-$HOME/.bun}/_bun"
+  [[ -s $file ]] && . "$file"
+}
+
+# Edit a dotfile, chosen with fzf
 conf() {
-  dotfiles_dir="$HOME/Dotfiles"
+  local dir="$HOME/Dotfiles" file
+  file=$(fd --type f --hidden --no-ignore --exclude .git --max-depth 4 . "$dir" |
+    fzf --cycle) || return
 
-  # Find files in the Dotfiles directory with a max depth of 4
-  selected_files=$(find "$dotfiles_dir" -maxdepth 4 -type f |
-    grep -v '^'"$dotfiles_dir"'/.git/' |
-    fzf --cycle)
-
-  # Open the selected files in nvim
-  if [ -n "$selected_files" ]; then
-    nvim "$selected_files"
+  if [[ -n $file ]]; then
+    "${EDITOR:-vi}" "$file"
   else
-    echo "No files selected."
+    echo "No file selected." >&2
+    return 1
   fi
 }
 
-# Open Repos
-code() {
-  file=$(find "$HOME/Repos" -maxdepth 1 -type d | grep -i "/Repos/" | fzf --cycle)
-  [ -n "$file" ] && cd "$file"
-}
+# Cache the SSH key for N seconds (default: 3600)
+ssh-cache() {
+  local ttl="${1:-3600}"
+  local key="$HOME/.ssh/id_ed25519"
 
-icat() {
-  if [ "$TERM" = "xterm-kitty" ]; then
-    kitten icat "$@"
-  elif [ "$TERM" = "alacritty" ]; then
-    echo "You are using Alacritty. Please use Kitty to display images with icat."
+  if ssh-add -t "$ttl" "$key" 2>/dev/null; then
+    printf '\033[32mCached SSH key for %s seconds.\033[0m\n' "$ttl"
   else
-    echo "This terminal does not support icat. Please use Kitty."
+    printf '\033[31mCould not cache SSH key: %s\033[0m\n' "$key" >&2
+    return 1
   fi
 }
 
+# Open a project
+rp() {
+  local script="$HOME/.local/bin/rp.sh"
+
+  case "$1" in
+    -h | --help) "$script" "$@" ;;
+    *) cd "$("$script" "$@")" || return 1 ;;
+  esac
+}
+
+# Run a command in the background with no output
 silent() {
-  if command -v "$1" >/dev/null; then
-    "$@" >/dev/null 2>&1 &
-    pid=$!
-    printf "\033[32mRan %s in background silently (PID: %d).\033[0m\n" "$*" $pid
-  else
-    printf "\033[31mError: %s is not a valid command.\033[0m\n" "$1"
+  if ! (( $+commands[$1] + $+functions[$1] + $+aliases[$1] + $+builtins[$1] )); then
+    printf '\033[31mError: %s is not a valid command.\033[0m\n' "$1" >&2
     return 127
   fi
+
+  "$@" >/dev/null 2>&1 &
+  local pid=$!
+  disown "$pid"
+  printf '\033[32mRan %s in background silently (PID: %d).\033[0m\n' "$*" "$pid"
+}
+(( $+functions[compdef] )) && compdef _precommand silent # tab completion
+
+# pks [-a] [query...]
+# Fuzzy-browse package info. Read-only, no sudo, never installs.
+#   -a  include AUR (paru or yay)
+# Selected names go to stdout, one per line.
+function pks {
+  emulate -L zsh
+  local OPTIND=1 OPTARG opt helper=
+  local -i use_aur=0 rc
+
+  while getopts ':ah' opt; do
+    case $opt in
+      a) use_aur=1 ;;
+      h) print -r -- 'usage: pks [-a] [query...]   -a: include AUR'; return 0 ;;
+      *) print -u2 -r -- "pks: invalid option: -$OPTARG"; return 2 ;;
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+
+  (( $+commands[pacman] )) || { print -u2 'pks: pacman not found'; return 127 }
+  (( $+commands[fzf]    )) || { print -u2 'pks: fzf not found';    return 127 }
+
+  if (( use_aur )); then
+    if   (( $+commands[paru] )); then helper=paru
+    elif (( $+commands[yay]  )); then helper=yay
+    else print -u2 'pks: -a needs paru or yay'; return 127
+    fi
+  fi
+
+  {
+    pacman -Slq
+    if (( use_aur )); then "$helper" --aur -Slq; fi
+  } | fzf --multi \
+          --query "$*" \
+          --preview "${helper:-pacman} -Si {1}" \
+          --preview-window 'right,70%,wrap' \
+          --bind 'alt-p:toggle-preview,alt-j:preview-down,alt-k:preview-up'
+
+  rc=$?
+  # fzf: 1 = no match, 130 = cancelled; both are normal
+  (( rc == 1 || rc == 130 )) && return 0
+  return rc
 }
