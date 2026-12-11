@@ -1,39 +1,60 @@
 [user]
-  name = Krish-Das 
-  # name = theKrishDas
+  email = krish@upsher.dev
+  name = Krish-Das
+  signingkey = /home/upsher/.ssh/id_ed25519.pub
 
-	email = krishdasatgames@gmail.com
-  # email = thekrishdas@gmail.com
+[gpg]
+  format = ssh
 
-[init]
-  defaultBranch = main
+[gpg "ssh"]
+  allowedSignersFile = /home/upsher/.ssh/allowed_signers
 
-[color]
-  ui = auto
+[commit]
+  gpgsign = true
 
-[core]
-  editor = nvim
+[tag]
+  gpgsign = true
+  sort = version:refname
 
 [alias]
-  aliases = !git config --get-regexp alias | sed -re 's/alias\\.(\\S*)\\s(.*)$/\\1 = \\2/g'  
-
   # restore = Guilty
-
-  cm = commit
-  ch = checkout
-  br = branch
-  st = status
-  lg = log --graph --date=relative --pretty=tformat:'%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%an %ad)%Creset'
   current = branch --show-current
+  lg = log --graph --date=relative --pretty=tformat:'%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%an %ad)%Creset'
   oops = commit --amend --no-edit
   push-with-lease = push --force-with-lease
   rebase-with-hooks = rebase -x 'git reset --soft HEAD~1 && git commit -C HEAD@{1}'
   review-local = "!git lg @{push}.."
   reword = commit --amend
+  st = status --short
 
-[credential "https://github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
+[branch]
+  sort = -committerdate
+
+[color]
+  ui = auto
+
+[column]
+  branch = always
+
+[core]
+  editor = nvim
+
+[diff]
+  algorithm = histogram
+  colorMoved = plain
+  mnemonicPrefix = true
+  renames = true
+
+[init]
+  defaultBranch = main
+
+[push]
+  followTags = true
+
+[but "alias"]
+  brn = branch new
+  cm = commit --empty
+  pu = push
+
+[gitbutler]
+  signCommits = true
