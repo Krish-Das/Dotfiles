@@ -1,0 +1,4 @@
+set -a
+GALLIUM_DRIVER=d3d12
+LIBVA_DRIVER_NAME=d3d12
+set +a
