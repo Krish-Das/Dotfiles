@@ -1,56 +1,59 @@
-#!/bin/sh
+# vim:fileencoding=utf-8:ft=zsh
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+# Profile startup: uncomment this line and the zprof line at the end
+# zmodload zsh/zprof
 
-[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ] && source "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh"
+# --- Bootstrap ---
+# Plugin manager (zap)
+[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh"
 
-# history
+# --- History ---
 HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
 
-setopt hist_ignore_dups     # do not record an event that was just recorded again
-setopt hist_ignore_all_dups # delete an old recorded event if a new event is a duplicate
-setopt hist_ignore_space    # do not record an event starting with a space
-setopt hist_save_no_dups    # do not write a duplicate event to the history file
-setopt inc_append_history   # write to the history file immediately, not when the shell exits
-setopt share_history        # share history between terminals
+setopt hist_ignore_all_dups   # delete old event when a new one is a duplicate
+setopt hist_ignore_space      # skip events that start with a space
+setopt hist_save_no_dups      # no duplicates in the history file
+setopt hist_verify            # show expanded history before running
+setopt inc_append_history     # write to file immediately
+setopt share_history          # share history between terminals
 
-# fzf in terminal, fzf must be installed to use this
-eval "$(fzf --zsh)"
+# --- Shell options ---
+setopt autocd                 # cd by typing the directory name
+setopt interactivecomments    # allow # comments in interactive shell
 
-# source
-plug "$HOME/.config/zsh/aliases.zsh"
-plug "$HOME/.config/zsh/exports.zsh"
-plug "$HOME/.config/zsh/functions.zsh"
+# --- Tools ---
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+# eval "$(starship init zsh)"
 
-# plugins
-plug "zsh-users/zsh-autosuggestions"
-plug "zap-zsh/vim"
-plug "zsh-users/zsh-syntax-highlighting"
-plug "zsh-users/zsh-history-substring-search"
-plug "Aloxaf/fzf-tab"
-plug "romkatv/powerlevel10k"
+zsh_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
+[ -f "$zsh_dir/prompt.zsh" ] && . "$zsh_dir/prompt.zsh"
+[ -f "$zsh_dir/exports.zsh" ] && . "$zsh_dir/exports.zsh"
+[ -f "$zsh_dir/aliases.zsh" ] && . "$zsh_dir/aliases.zsh"
+[ -f "$zsh_dir/functions.zsh" ] && . "$zsh_dir/functions.zsh"
 
-# Load and initialise completion system
-autoload -Uz compinit
-compinit
-
+# --- Completion ---
+# Set zstyle before compinit. Run compinit once, before fzf-tab.
 zstyle ':completion:*' menu no
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+autoload -Uz compinit && compinit
 
-# Keybindings 
+# --- Plugins ---
+# zsh-syntax-highlighting must load after other plugins that bind widgets
+plug "zsh-users/zsh-autosuggestions"
+plug "zap-zsh/vim"
+plug "zsh-users/zsh-history-substring-search"
+plug "Aloxaf/fzf-tab"
+plug "zsh-users/zsh-syntax-highlighting"
+
+# --- Keybindings ---
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
-
 bindkey -M vicmd 'k' history-substring-search-up
 bindkey -M vicmd 'j' history-substring-search-down
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-# bun completions
-[ -s "/home/mavx/.bun/_bun" ] && source "/home/mavx/.bun/_bun"
+# Profile output: uncomment to write to /tmp/zprof_dump
+# zprof >/tmp/zprof_dump
