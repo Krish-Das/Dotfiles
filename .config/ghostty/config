@@ -3,28 +3,35 @@
 # window-decoration=false
 gtk-titlebar = false
 
-window-padding-x = 5,5
-window-padding-y = 5,0
+window-padding-x = 0,0
+window-padding-y = 0,0
 window-padding-balance=true
 
-font-feature = -calt,-liga,-dlig
-font-size = 13
-adjust-cell-height = 23%
+font-feature = -calt,-liga,-dlig,zero
+# font-size = 12
+# adjust-cell-height = 23%
 
-font-family = "TX-02"
-font-family-italic= "TX-02 Oblique"
-font-family-bold = "TX-02"
-font-family-bold-italic = "TX-02 Bold Oblique"
+# font-family = "TX-02"
+# font-family-italic= "TX-02 Oblique"
+# font-family-bold = "TX-02"
+# font-family-bold-italic = "TX-02 Bold Oblique"
 
-background-opacity = 1
+background-opacity = 0.8
 confirm-close-surface = false
 cursor-invert-fg-bg = true
 mouse-hide-while-typing = true
 
+keybind = ctrl+==increase_font_size:1
+
+# Fix dvorak binding
+keybind = ctrl+,=unbind
+keybind = ctrl+enter=unbind
+keybind = ctrl+equal=unbind
+
 # --- THEMES ---
+# theme = Rose Pine Moon
+theme = Material Ocean
+theme = Builtin Pastel Dark
 # theme = iTerm2 Pastel Dark Background
-# theme = tokyonight_night
-# theme = GitHub Dark
 # latte, frappe, macchiato, mocha
-# theme = rose-pine
-theme = catppuccin-mocha
+# theme = catppuccin-mocha
