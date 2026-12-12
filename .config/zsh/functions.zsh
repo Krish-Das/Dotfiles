@@ -105,10 +105,12 @@ silent() {
 # Fuzzy-browse package info. Read-only, no sudo, never installs.
 #   -a  include AUR (paru or yay)
 # Selected names go to stdout, one per line.
+# Exit: 0 selected, 1 no match / listing failed, 2 bad option, 127 missing dep, 130 cancelled.
 function pks {
   emulate -L zsh
   local OPTIND=1 OPTARG opt helper=
-  local -i use_aur=0 rc
+  local -i use_aur=0
+  local -a st
 
   while getopts ':ah' opt; do
     case $opt in
@@ -130,16 +132,17 @@ function pks {
   fi
 
   {
-    pacman -Slq
+    pacman -Slq || return
     if (( use_aur )); then "$helper" --aur -Slq; fi
   } | fzf --multi \
+          --layout=reverse \
           --query "$*" \
-          --preview "${helper:-pacman} -Si {1}" \
+          --preview "${helper:-pacman} --color always -Si {1}" \
           --preview-window 'right,70%,wrap' \
           --bind 'alt-p:toggle-preview,alt-j:preview-down,alt-k:preview-up'
+  st=( $pipestatus )
 
-  rc=$?
-  # fzf: 1 = no match, 130 = cancelled; both are normal
-  (( rc == 1 || rc == 130 )) && return 0
-  return rc
+  # 141 = lister got SIGPIPE because fzf exited first (normal)
+  (( st[1] != 0 && st[1] != 141 )) && { print -u2 "pks: package listing failed (exit $st[1])"; return 1 }
+  return $st[2]
 }
