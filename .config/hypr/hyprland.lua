@@ -312,6 +312,9 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
+-- Alt+Tab: toggle focus between the current and the previously focused window
+hl.bind("ALT + TAB", hl.dsp.focus({ last = true }))
+
 -- Real fullscreen: sends the fullscreen signal to the app (covers screen, hides bar)
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
