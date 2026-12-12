@@ -31,13 +31,10 @@ ShellRoot {
 
         onClicked: popup.toggle()
       }
-      Module {
+      BatteryIndicator {
         anchors.right: net.left
         anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
-        iconName: Power.icon
-        text: Power.ready ? Math.round(Power.percentage) + "%" : ""
-        tone: Power.tone
       }
       NetPopup {
         id: popup

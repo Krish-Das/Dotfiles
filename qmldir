@@ -1,8 +1,9 @@
 singleton Theme Theme.qml
 singleton Net Net.qml
+singleton Battery Battery.qml
 Popup 1.0 Popup.qml
 Module 1.0 Module.qml
 Label 1.0 Label.qml
 Icon 1.0 Icon.qml
 NetPopup 1.0 NetPopup.qml
-singleton Power Power.qml
+BatteryIndicator 1.0 BatteryIndicator.qml
