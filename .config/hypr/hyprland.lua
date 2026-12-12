@@ -119,12 +119,19 @@ hl.config({
             color        = 0xee1a1a1a,
         },
 
-        blur = {
-            enabled   = true,
-            size      = 3,
-            passes    = 1,
-            vibrancy  = 0.1696,
-        },
+	blur = {
+    	    enabled   = true,
+    	    size      = 5,
+    	    passes    = 4,
+        
+    	    noise      = 0.0,
+    	    contrast   = 1.125,
+    	    brightness = 1.0,
+    	    vibrancy   = 0.1696,
+        
+    	    ignore_opacity    = true,
+    	    new_optimizations = true,
+	},
     },
 
     animations = {
