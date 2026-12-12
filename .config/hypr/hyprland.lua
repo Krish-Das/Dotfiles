@@ -16,12 +16,19 @@
 
 -- See https://wiki.hypr.land/configuring/core/monitors/
 hl.monitor({
-    output   = "",
+    output   = "eDP-1",
     mode     = "preferred",
     position = "auto",
     scale    = "auto",
+    bitdepth = 10,
+    cm     = "srgb",
 })
 
+hl.config({
+  render = {
+    cm_auto_hdr = 0,
+  },
+})
 
 ---------------------
 ---- MY PROGRAMS ----
