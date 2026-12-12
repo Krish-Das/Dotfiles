@@ -227,6 +227,9 @@ hl.config({
         kb_options = "",
         kb_rules   = "",
 
+        repeat_rate  = 50,
+        repeat_delay = 300,
+
         follow_mouse = 1,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
@@ -252,6 +255,18 @@ hl.device({
 })
 
 
+----------------
+---- CURSOR ----
+----------------
+
+-- Don't warp the cursor to the centre of a window when focusing it (or when using keybinds)
+hl.config({
+    cursor = {
+        no_warps = true,
+    },
+})
+
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -274,6 +289,16 @@ hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+
+-- Move the active window with mainMod + SHIFT + arrow keys
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
+
+-- Scrolling layout: resize the focused column with mainMod + [ and ]
+hl.bind(mainMod .. " + bracketleft",  hl.dsp.layout("colresize -0.2"))
+hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +0.2"))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
