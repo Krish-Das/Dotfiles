@@ -303,9 +303,11 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
--- Scrolling layout: resize the focused column with mainMod + [ and ]
-hl.bind(mainMod .. " + bracketleft",  hl.dsp.layout("colresize -0.2"))
-hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +0.2"))
+-- Real fullscreen: sends the fullscreen signal to the app (covers screen, hides bar)
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+
+-- Maximize: fills the workspace while keeping the bar visible (not real fullscreen)
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
