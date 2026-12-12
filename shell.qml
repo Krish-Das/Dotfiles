@@ -22,8 +22,8 @@ ShellRoot {
         id: net
 
         active: popup.visible
-        anchors.right: parent.right
-        anchors.rightMargin: 8
+        anchors.right: battery.left
+        anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         iconName: Net.icon
         text: ""
@@ -32,8 +32,9 @@ ShellRoot {
         onClicked: popup.toggle()
       }
       BatteryIndicator {
-        anchors.right: net.left
-        anchors.rightMargin: 4
+        id: battery
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
       }
       NetPopup {
