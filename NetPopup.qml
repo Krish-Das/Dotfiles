@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QC
 import QtQuick.Layouts
-import Quickshell.Networking
 import "Model.js" as Model
 
 Popup {
@@ -9,25 +8,91 @@ Popup {
   onPopupOpened: Net.popupOpen = true
   onPopupClosed: Net.popupOpen = false
 
+  component WifiToggle: Rectangle {
+    id: toggle
+    property bool checked: false
+    signal toggled
+
+    implicitWidth: 40
+    implicitHeight: 22
+    radius: height / 2
+    color: checked ? Theme.accent : Qt.alpha(Theme.content, 0.2)
+    opacity: enabled ? 1 : 0.4
+    Behavior on color {
+      ColorAnimation {
+        duration: 120
+      }
+    }
+
+    Rectangle {
+      width: 16
+      height: 16
+      radius: width / 2
+      y: 3
+      x: toggle.checked ? toggle.width - width - 3 : 3
+      color: toggle.checked ? Theme.surface : Theme.content
+      Behavior on x {
+        NumberAnimation {
+          duration: 120
+          easing.type: Easing.OutCubic
+        }
+      }
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      enabled: toggle.enabled
+      cursorShape: Qt.PointingHandCursor
+      onClicked: toggle.toggled()
+    }
+  }
+
   content: Component {
     ColumnLayout {
       spacing: 10
 
       // Header
-      ColumnLayout {
+      RowLayout {
         Layout.fillWidth: true
-        spacing: 0
-        Label {
+        spacing: 12
+        Icon {
+          name: Net.icon
+          font.pixelSize: 26
+          color: Net.connectedNetwork ? Theme.accent : Theme.content
+        }
+        ColumnLayout {
           Layout.fillWidth: true
-          text: Net.connectedNetwork ? Net.connectedNetwork.name : "Wi-Fi"
-          font.pixelSize: 15
-          font.bold: true
+          spacing: 0
+          Label {
+            Layout.fillWidth: true
+            text: Net.connectedNetwork ? Net.connectedNetwork.name : "Wi-Fi"
+            font.pixelSize: 15
+            font.bold: true
+            elide: Text.ElideRight
+          }
+          Label {
+            text: !Net.nmAvailable ? "NetworkManager is not available"
+              : !Net.wifiDevice ? "No Wi-Fi adapter found"
+              : !Net.wifiHardwareEnabled ? "Blocked by hardware switch"
+              : !Net.wifiEnabled ? "Off"
+              : Net.connectedNetwork ? "Connected" : "Not connected"
+            color: Theme.subdued
+            font.pixelSize: 11
+          }
         }
-        Label {
-          text: !Networking.wifiEnabled ? "Off" : Net.connectedNetwork ? "Connected" : "Not connected"
-          color: Theme.subdued
-          font.pixelSize: 11
+        WifiToggle {
+          visible: Net.nmAvailable
+          checked: Net.wifiEnabled
+          enabled: Net.canToggleWifi
+          onToggled: Net.toggleWifi()
         }
+      }
+
+      // Separator
+      Rectangle {
+        Layout.fillWidth: true
+        height: 1
+        color: Qt.alpha(Theme.content, 0.1)
       }
 
       // Placeholder when there is no list
@@ -37,23 +102,21 @@ Popup {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         color: Theme.subdued
-        text: !Net.nmAvailable ? "NetworkManager is not available"
-          : !Networking.wifiEnabled ? "Wi-Fi is off"
-          : !Net.wifiDevice ? "No Wi-Fi adapter found"
-          : Net.rows.length === 0 ? "Scanning for networks…"
-          : ""
+        text: !Net.nmAvailable ? "NetworkManager is not available" : !Net.wifiDevice ? "No Wi-Fi adapter found" : !Net.wifiEnabled ? "Wi-Fi is off" : Net.rows.length === 0 ? "Scanning for networks…" : ""
       }
 
       ListView {
         id: list
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(contentHeight, 320)
-        visible: Net.nmAvailable && Networking.wifiEnabled && Net.rows.length > 0
+        visible: Net.nmAvailable && Net.wifiEnabled && Net.rows.length > 0
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: Net.rows
-        QC.ScrollBar.vertical: QC.ScrollBar { policy: QC.ScrollBar.AsNeeded }
+        QC.ScrollBar.vertical: QC.ScrollBar {
+          policy: QC.ScrollBar.AsNeeded
+        }
 
         delegate: Item {
           id: d
@@ -64,15 +127,17 @@ Popup {
 
           width: ListView.view.width
           height: rowRect.height + (prompting ? promptBox.height + 4 : 0)
-          onPromptingChanged: if (prompting) Qt.callLater(function() { list.positionViewAtIndex(d.index, ListView.Contain) })
+          onPromptingChanged: if (prompting)
+            Qt.callLater(function () {
+              list.positionViewAtIndex(d.index, ListView.Contain);
+            })
 
           Rectangle {
             id: rowRect
             width: parent.width
             height: 44
             radius: Theme.radiusSm
-            color: rowMouse.containsMouse ? Qt.alpha(Theme.content, 0.08)
-              : d.modelData.connected ? Qt.alpha(Theme.accent, 0.12) : "transparent"
+            color: rowMouse.containsMouse ? Qt.alpha(Theme.content, 0.08) : d.modelData.connected ? Qt.alpha(Theme.accent, 0.12) : "transparent"
 
             MouseArea {
               id: rowMouse
@@ -107,13 +172,15 @@ Popup {
                   visible: text !== ""
                   font.pixelSize: 11
                   color: d.hasError ? Theme.danger : Theme.subdued
-                  text: d.hasError ? Net.errorText
-                    : d.modelData.busy ? (d.modelData.connected ? "Disconnecting…" : "Connecting…")
-                    : d.modelData.connected ? "Connected"
-                    : d.modelData.known ? "Saved" : ""
+                  text: d.hasError ? Net.errorText : d.modelData.busy ? (d.modelData.connected ? "Disconnecting…" : "Connecting…") : d.modelData.connected ? "Connected" : d.modelData.known ? "Saved" : ""
                 }
               }
-              Icon { visible: d.modelData.secured; name: Model.ICON.lock; font.pixelSize: 16; opacity: 0.6 }
+              Icon {
+                visible: d.modelData.secured
+                name: Model.ICON.lock
+                font.pixelSize: 16
+                opacity: 0.6
+              }
             }
           }
 
@@ -130,7 +197,10 @@ Popup {
             border.width: 1
             border.color: Qt.alpha(Theme.accent, 0.5)
 
-            onVisibleChanged: if (visible) { pw.text = ""; pw.forceActiveFocus() }
+            onVisibleChanged: if (visible) {
+              pw.text = "";
+              pw.forceActiveFocus();
+            }
 
             RowLayout {
               anchors.fill: parent
@@ -153,7 +223,16 @@ Popup {
                 Keys.onEscapePressed: Net.promptSsid = ""
               }
               Repeater {
-                model: [ { icon: Model.ICON.check, ok: true }, { icon: Model.ICON.close, ok: false } ]
+                model: [
+                  {
+                    icon: Model.ICON.check,
+                    ok: true
+                  },
+                  {
+                    icon: Model.ICON.close,
+                    ok: false
+                  }
+                ]
                 delegate: Item {
                   id: pb
                   required property var modelData
