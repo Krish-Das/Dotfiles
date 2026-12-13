@@ -31,6 +31,12 @@ ShellRoot {
 
         onClicked: popup.toggle()
       }
+      Workspaces {
+        screen: modelData
+        anchors.left: parent.left
+        anchors.leftMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+      }
       BatteryIndicator {
         id: battery
         anchors.right: parent.right
