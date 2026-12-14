@@ -9,7 +9,6 @@ Scope {
 
   readonly property int maxEntries: 500
   readonly property string dir: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/qs-clipboard"
-
   // Newest first. Each: { id, type: "text"|"image", text, mime, path, bytes, time }
   // `path` is set for images and for long text (where `text` is only a preview).
   property var entries: []
@@ -46,12 +45,19 @@ Scope {
   }
 
   function remove(id) {
-    store.deleteFiles(store.entries.filter(function (e) {
-      return e.id === id
-    }))
-    store.entries = store.entries.filter(function (e) {
-      return e.id !== id
-    })
+    const removed = []
+    const kept = []
+    for (let i = 0; i < store.entries.length; i++) {
+      const e = store.entries[i]
+      if (e.id === id)
+        removed.push(e)
+      else
+        kept.push(e)
+    }
+    if (removed.length === 0)
+      return
+    store.deleteFiles(removed)
+    store.entries = kept
     store.save()
   }
 
@@ -69,10 +75,16 @@ Scope {
   }
 
   function copy(e) {
+    if (!e)
+      return
+    if (cp.running)
+      cp.running = false
+
+    cp.pendingText = ""
+    cp.stdinEnabled = false
     if (e.path) {
       // Contents never go through argv: wl-copy reads the file on stdin.
       cp.command = ["sh", "-c", 'exec wl-copy ${1:+--type "$1"} <"$2"', "qs-clipboard", e.type === "image" ? e.mime : "", e.path]
-      cp.stdinEnabled = false
     } else {
       cp.command = ["wl-copy"]
       cp.pendingText = e.text
@@ -83,7 +95,9 @@ Scope {
 
   Process {
     id: cp
+
     property string pendingText: ""
+
     onStarted: {
       if (!cp.stdinEnabled)
         return
@@ -102,6 +116,7 @@ Scope {
 
   FileView {
     id: file
+
     atomicWrites: true
     onLoaded: {
       try {
@@ -112,12 +127,15 @@ Scope {
       }
       watch.running = true
     }
-    onLoadFailed: watch.running = true   // no history file yet
+    onLoadFailed: watch.running = true // no history file yet
   }
 
   Process {
     id: watch
+
     command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--watch", "bash", Quickshell.shellPath("capture.sh"), store.dir]
+    onExited: retry.restart()
+
     stdout: SplitParser {
       onRead: line => {
         try {
@@ -127,11 +145,13 @@ Scope {
         }
       }
     }
-    onExited: retry.restart()   // a dead watcher silently stops the history
+    // a dead watcher silently stops the history
+
   }
 
   Timer {
     id: retry
+
     interval: 3000
     onTriggered: watch.running = true
   }

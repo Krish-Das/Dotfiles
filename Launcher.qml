@@ -1,8 +1,8 @@
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
-import Quickshell.Wayland
+import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 // Full-screen transparent overlay with a centered card:
 // search on top, history list on the left, preview on the right.
@@ -10,28 +10,28 @@ PanelWindow {
   id: win
 
   required property var store
-
   property string query: ""
   property real now: Date.now()
-
+  property bool keepSelection: false
+  property int savedIndex: 0
   // History filtered by the search box (images match "image" or their mime type).
   readonly property var shown: {
     const q = win.query.trim().toLowerCase()
     const all = win.store.entries
     if (!q)
       return all
+
     return all.filter(function (e) {
       return e.type === "image" ? ("image " + e.mime).indexOf(q) >= 0 : e.text.toLowerCase().indexOf(q) >= 0
     })
   }
   readonly property var current: list.currentIndex >= 0 && list.currentIndex < win.shown.length ? win.shown[list.currentIndex] : null
-  onShownChanged: list.currentIndex = 0
-
   // Rows of the "Information" block under the preview.
   readonly property var info: {
     const e = win.current
     if (!e)
       return []
+
     const rows = []
     if (e.type === "image") {
       rows.push({
@@ -68,8 +68,10 @@ PanelWindow {
   function fmtSize(b) {
     if (b < 1024)
       return b + " B"
+
     if (b < 1024 * 1024)
       return (b / 1024).toFixed(1) + " KB"
+
     return (b / 1024 / 1024).toFixed(1) + " MB"
   }
 
@@ -77,16 +79,20 @@ PanelWindow {
     const s = Math.max(0, Math.round((win.now - t) / 1000))
     if (s < 60)
       return "just now"
+
     if (s < 3600)
       return Math.floor(s / 60) + " min ago"
+
     if (s < 86400)
       return Math.floor(s / 3600) + " h ago"
+
     return Math.floor(s / 86400) + " d ago"
   }
 
   function label(e) {
     if (e.type === "image")
       return "Image · " + e.mime.split("/")[1] + " · " + win.fmtSize(e.bytes)
+
     return e.text.substring(0, 200).replace(/\s+/g, " ").trim()
   }
 
@@ -101,10 +107,9 @@ PanelWindow {
     const e = win.current
     if (!e)
       return
-    var idx = list.currentIndex
+    win.savedIndex = list.currentIndex
+    win.keepSelection = true
     win.store.remove(e.id)
-    // The list resets to the top when the history changes; stay where we were.
-    list.currentIndex = Math.min(idx, win.shown.length - 1)
   }
 
   function openLauncher() {
@@ -121,31 +126,44 @@ PanelWindow {
     win.query = ""
     input.text = ""
     win.now = Date.now()
-    list.currentIndex = 0
+    win.keepSelection = false
     win.visible = true
+    list.currentIndex = win.shown.length > 0 ? 0 : -1
   }
 
   function closeLauncher() {
     win.visible = false
   }
+
   function toggleLauncher() {
     win.visible ? closeLauncher() : openLauncher()
   }
 
+  onShownChanged: {
+    if (win.keepSelection) {
+      win.keepSelection = false
+      list.currentIndex = win.shown.length > 0 ? Math.min(win.savedIndex, win.shown.length - 1) : -1
+    } else {
+      list.currentIndex = win.shown.length > 0 ? 0 : -1
+    }
+  }
   visible: false
   color: "transparent"
+  exclusionMode: ExclusionMode.Ignore
+  WlrLayershell.namespace: "qs-clipboard"
+  WlrLayershell.layer: WlrLayer.Overlay
+  WlrLayershell.keyboardFocus: win.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  onVisibleChanged: {
+    if (visible)
+      input.forceActiveFocus()
+  }
+
   anchors {
     top: true
     bottom: true
     left: true
     right: true
   }
-  exclusionMode: ExclusionMode.Ignore
-  WlrLayershell.namespace: "qs-clipboard"
-  WlrLayershell.layer: WlrLayer.Overlay
-  WlrLayershell.keyboardFocus: win.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-  onVisibleChanged: if (visible)
-    input.forceActiveFocus()
 
   Theme {
     id: theme
@@ -158,7 +176,10 @@ PanelWindow {
   }
 
   Rectangle {
+    // swallow clicks on the card
+
     id: card
+
     anchors.centerIn: parent
     width: Math.min(900, parent.width - 80)
     height: Math.min(520, parent.height - 80)
@@ -169,25 +190,23 @@ PanelWindow {
 
     MouseArea {
       anchors.fill: parent
-    }   // swallow clicks on the card
+    }
 
     // --- search ---
     Item {
       id: search
+
+      height: 52
+
       anchors {
         top: parent.top
         left: parent.left
         right: parent.right
       }
-      height: 52
 
       TextInput {
         id: input
-        anchors {
-          fill: parent
-          leftMargin: 18
-          rightMargin: 18
-        }
+
         verticalAlignment: TextInput.AlignVCenter
         color: theme.text
         selectionColor: theme.accent
@@ -196,7 +215,6 @@ PanelWindow {
         clip: true
         focus: true
         onTextChanged: win.query = text
-
         Keys.onPressed: event => {
           const ctrl = event.modifiers & Qt.ControlModifier
           if (event.key === Qt.Key_Escape) {
@@ -218,6 +236,12 @@ PanelWindow {
           event.accepted = true
         }
 
+        anchors {
+          fill: parent
+          leftMargin: 18
+          rightMargin: 18
+        }
+
         Label {
           visible: input.text === ""
           anchors.verticalCenter: parent.verticalCenter
@@ -230,18 +254,21 @@ PanelWindow {
 
     Rectangle {
       id: divider
+
+      height: 1
+      color: theme.border
+
       anchors {
         top: search.bottom
         left: parent.left
         right: parent.right
       }
-      height: 1
-      color: theme.border
     }
 
     // --- body: list | preview ---
     Item {
       id: body
+
       anchors {
         top: divider.bottom
         bottom: footer.top
@@ -251,12 +278,7 @@ PanelWindow {
 
       ListView {
         id: list
-        anchors {
-          top: parent.top
-          bottom: parent.bottom
-          left: parent.left
-          margins: 8
-        }
+
         width: 320
         model: win.shown
         clip: true
@@ -264,15 +286,30 @@ PanelWindow {
         boundsBehavior: Flickable.StopAtBounds
         onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
+        anchors {
+          top: parent.top
+          bottom: parent.bottom
+          left: parent.left
+          margins: 8
+        }
+
         delegate: Rectangle {
           required property var modelData
           required property int index
+
           width: ListView.view.width
           height: 36
           radius: 8
           color: ListView.isCurrentItem ? theme.selection : "transparent"
 
           Text {
+            text: win.label(modelData)
+            textFormat: Text.PlainText
+            color: theme.text
+            font.family: theme.textFont
+            font.pixelSize: 14
+            elide: Text.ElideRight
+
             anchors {
               left: parent.left
               right: parent.right
@@ -280,12 +317,6 @@ PanelWindow {
               leftMargin: 12
               rightMargin: 12
             }
-            text: win.label(modelData)
-            textFormat: Text.PlainText
-            color: theme.text
-            font.family: theme.textFont
-            font.pixelSize: 14
-            elide: Text.ElideRight
           }
 
           MouseArea {
@@ -299,28 +330,34 @@ PanelWindow {
 
       Rectangle {
         id: vline
+
+        width: 1
+        color: theme.border
+
         anchors {
           top: parent.top
           bottom: parent.bottom
           left: list.right
           leftMargin: 8
         }
-        width: 1
-        color: theme.border
       }
 
       // Preview of the highlighted entry.
       Item {
         id: preview
+
+        visible: win.current !== null
+
         anchors {
           top: parent.top
           bottom: parent.bottom
           left: vline.right
           right: parent.right
         }
-        visible: win.current !== null
 
         Item {
+          clip: true
+
           anchors {
             top: parent.top
             bottom: infoBlock.top
@@ -328,7 +365,6 @@ PanelWindow {
             right: parent.right
             margins: 14
           }
-          clip: true
 
           Text {
             anchors.fill: parent
@@ -344,6 +380,7 @@ PanelWindow {
 
           Image {
             id: previewImage
+
             anchors.fill: parent
             visible: win.current !== null && win.current.type === "image"
             source: win.current && win.current.type === "image" ? "file://" + win.current.path : ""
@@ -355,13 +392,15 @@ PanelWindow {
 
         Column {
           id: infoBlock
+
+          spacing: 5
+
           anchors {
             bottom: parent.bottom
             left: parent.left
             right: parent.right
             margins: 14
           }
-          spacing: 5
 
           Rectangle {
             width: parent.width
@@ -371,8 +410,10 @@ PanelWindow {
 
           Repeater {
             model: win.info
+
             delegate: Item {
               required property var modelData
+
               width: infoBlock.width
               height: 18
 
@@ -382,6 +423,7 @@ PanelWindow {
                 color: theme.subdued
                 font.pixelSize: 12
               }
+
               Label {
                 anchors.right: parent.right
                 text: modelData.v
@@ -406,31 +448,36 @@ PanelWindow {
     // --- footer ---
     Item {
       id: footer
+
+      height: 30
+
       anchors {
         bottom: parent.bottom
         left: parent.left
         right: parent.right
       }
-      height: 30
 
       Rectangle {
+        height: 1
+        color: theme.border
+
         anchors {
           top: parent.top
           left: parent.left
           right: parent.right
         }
-        height: 1
-        color: theme.border
       }
 
       RowLayout {
+        property int fontSize: 14
+
+        spacing: 4
+
         anchors {
           verticalCenter: parent.verticalCenter
           right: parent.right
           rightMargin: 16
         }
-        spacing: 4
-        property int fontSize: 14
 
         Icon {
           name: "arrow_upward"
@@ -438,12 +485,14 @@ PanelWindow {
           font.family: theme.iconFont
           font.pixelSize: parent.fontSize
         }
+
         Icon {
           name: "arrow_downward"
           color: theme.subdued
           font.family: theme.iconFont
           font.pixelSize: parent.fontSize
         }
+
         Label {
           text: "navigate"
           color: theme.subdued
@@ -460,6 +509,7 @@ PanelWindow {
           font.family: theme.iconFont
           font.pixelSize: parent.fontSize
         }
+
         Label {
           text: "copy"
           color: theme.subdued
