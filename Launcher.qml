@@ -103,6 +103,20 @@ PanelWindow {
     win.closeLauncher()
   }
 
+  function targetIndex() {
+    if (win.keepSelection)
+      return win.shown.length > 0 ? Math.min(win.savedIndex, win.shown.length - 1) : -1
+
+    return win.shown.length > 0 ? 0 : -1
+  }
+
+  function syncSelection() {
+    list.currentIndex = win.targetIndex()
+    win.keepSelection = false
+    if (list.currentIndex >= 0)
+      list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+  }
+
   function deleteCurrent() {
     const e = win.current
     if (!e)
@@ -128,7 +142,7 @@ PanelWindow {
     win.now = Date.now()
     win.keepSelection = false
     win.visible = true
-    list.currentIndex = win.shown.length > 0 ? 0 : -1
+    Qt.callLater(win.syncSelection)
   }
 
   function closeLauncher() {
@@ -139,14 +153,7 @@ PanelWindow {
     win.visible ? closeLauncher() : openLauncher()
   }
 
-  onShownChanged: {
-    if (win.keepSelection) {
-      win.keepSelection = false
-      list.currentIndex = win.shown.length > 0 ? Math.min(win.savedIndex, win.shown.length - 1) : -1
-    } else {
-      list.currentIndex = win.shown.length > 0 ? 0 : -1
-    }
-  }
+  onShownChanged: win.syncSelection()
   visible: false
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
