@@ -97,6 +97,16 @@ PanelWindow {
     win.closeLauncher()
   }
 
+  function deleteCurrent() {
+    const e = win.current
+    if (!e)
+      return
+    var idx = list.currentIndex
+    win.store.remove(e.id)
+    // The list resets to the top when the history changes; stay where we were.
+    list.currentIndex = Math.min(idx, win.shown.length - 1)
+  }
+
   function openLauncher() {
     // Show on the monitor that has focus (falls back to the default screen).
     const m = Hyprland.focusedMonitor
@@ -197,6 +207,11 @@ PanelWindow {
             list.decrementCurrentIndex()
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             win.choose(win.current)
+          } else if (ctrl && event.key === Qt.Key_D) {
+            if (event.modifiers & Qt.ShiftModifier)
+              win.store.clear()
+            else
+              win.deleteCurrent()
           } else {
             return
           }

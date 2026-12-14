@@ -29,15 +29,35 @@ Scope {
       bytes: o.bytes || 0,
       time: Date.now()
     })
-    const dropped = list.splice(store.maxEntries)
-    const files = dropped.map(function (e) {
+    store.deleteFiles(list.splice(store.maxEntries))
+    store.entries = list
+    store.save()
+  }
+
+  // Delete the stored image / long-text files that belong to these entries.
+  function deleteFiles(list) {
+    const files = list.map(function (e) {
       return e.path
     }).filter(function (p) {
       return p
     })
     if (files.length)
       Quickshell.execDetached(["rm", "-f", "--"].concat(files))
-    store.entries = list
+  }
+
+  function remove(id) {
+    store.deleteFiles(store.entries.filter(function (e) {
+      return e.id === id
+    }))
+    store.entries = store.entries.filter(function (e) {
+      return e.id !== id
+    })
+    store.save()
+  }
+
+  function clear() {
+    store.deleteFiles(store.entries)
+    store.entries = []
     store.save()
   }
 
