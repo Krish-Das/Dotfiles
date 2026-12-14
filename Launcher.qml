@@ -14,6 +14,8 @@ PanelWindow {
   property real now: Date.now()
   // Entry to highlight after the next list rebuild (set by delete / pin).
   property string pendingId: ""
+  // Guards the ListView currentIndex correction while syncSelection is nudging.
+  property bool selectionBusy: false
   // Flat list model: section headers + entries. Headers are not selectable.
   readonly property var shown: {
     const q = win.query.trim().toLowerCase()
@@ -188,12 +190,28 @@ PanelWindow {
     return ""
   }
 
+  // Scroll entry `i` into view, plus the section header right above it.
+  function reveal(i) {
+    list.positionViewAtIndex(i, ListView.Contain)
+    if (i > 0 && !win.isSelectable(i - 1))
+      list.positionViewAtIndex(i - 1, ListView.Contain)
+  }
+
   function syncSelection() {
     const byId = win.indexForId(win.pendingId)
-    list.currentIndex = byId >= 0 ? byId : win.firstSelectable()
+    const target = byId >= 0 ? byId : win.firstSelectable()
     win.pendingId = ""
+    win.selectionBusy = true
+    // Force the change so bindings/preview refresh even when the index value
+    // is unchanged (e.g. first open after ListView resets while hidden).
+    if (list.currentIndex === target)
+      list.currentIndex = -1
+
+    list.currentIndex = target
     if (list.currentIndex >= 0)
-      list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+      win.reveal(list.currentIndex)
+
+    win.selectionBusy = false
   }
 
   function deleteCurrent() {
@@ -227,6 +245,7 @@ PanelWindow {
     input.text = ""
     win.now = Date.now()
     win.pendingId = ""
+    list.currentIndex = -1
     win.visible = true
     Qt.callLater(win.syncSelection)
   }
@@ -248,8 +267,10 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: win.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   onVisibleChanged: {
-    if (visible)
+    if (visible) {
       input.forceActiveFocus()
+      Qt.callLater(win.syncSelection)
+    }
   }
 
   anchors {
@@ -380,7 +401,38 @@ PanelWindow {
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
-        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+        onCurrentIndexChanged: {
+          // ListView can reset currentIndex when the model/visibility changes.
+          // Never leave selection on a header, and don't leave it empty on open.
+          if (win.visible && !win.selectionBusy) {
+            if (list.currentIndex < 0) {
+              const target = win.firstSelectable()
+              if (target >= 0) {
+                list.currentIndex = target
+                return
+              }
+            } else if (!win.isSelectable(list.currentIndex)) {
+              const next = win.nextSelectable(list.currentIndex, 1)
+              const fixed = next !== list.currentIndex ? next : win.nextSelectable(list.currentIndex, -1)
+              if (fixed !== list.currentIndex) {
+                list.currentIndex = fixed
+                return
+              }
+            }
+          }
+          if (list.currentIndex >= 0)
+            win.reveal(list.currentIndex)
+        }
+        // The layer-shell window only gets its size after the first show, so
+        // re-reveal once the list has its real height.
+        onHeightChanged: {
+          if (win.visible && list.currentIndex >= 0)
+            win.reveal(list.currentIndex)
+        }
+        onCountChanged: {
+          if (win.visible && !win.selectionBusy && (list.currentIndex < 0 || !win.isSelectable(list.currentIndex)))
+            Qt.callLater(win.syncSelection)
+        }
 
         anchors {
           top: parent.top
@@ -406,6 +458,7 @@ PanelWindow {
           Label {
             visible: modelData.kind === "header"
             text: modelData.title || ""
+            textFormat: Text.PlainText
             color: theme.subdued
             font.pixelSize: 11
             font.family: theme.font
