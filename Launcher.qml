@@ -14,18 +14,50 @@ PanelWindow {
   property real now: Date.now()
   property bool keepSelection: false
   property int savedIndex: 0
-  // History filtered by the search box (images match "image" or their mime type).
+  property string savedId: ""
+  // Flat list model: section headers + entries. Headers are not selectable.
   readonly property var shown: {
     const q = win.query.trim().toLowerCase()
     const all = win.store.entries
-    if (!q)
-      return all
-
-    return all.filter(function (e) {
-      return e.type === "image" ? ("image " + e.mime).indexOf(q) >= 0 : e.text.toLowerCase().indexOf(q) >= 0
-    })
+    const pinned = []
+    const rest = []
+    for (let i = 0; i < all.length; i++) {
+      const e = all[i]
+      if (!win.matches(e, q))
+        continue
+      if (e.pinned)
+        pinned.push(e)
+      else
+        rest.push(e)
+    }
+    const out = []
+    if (pinned.length > 0) {
+      out.push({
+        kind: "header",
+        title: "Pinned"
+      })
+      for (let i = 0; i < pinned.length; i++)
+        out.push({
+          kind: "entry",
+          entry: pinned[i]
+        })
+      if (rest.length > 0)
+        out.push({
+          kind: "header",
+          title: "Clipboard"
+        })
+    }
+    for (let i = 0; i < rest.length; i++)
+      out.push({
+        kind: "entry",
+        entry: rest[i]
+      })
+    return out
   }
-  readonly property var current: list.currentIndex >= 0 && list.currentIndex < win.shown.length ? win.shown[list.currentIndex] : null
+  readonly property var current: {
+    const item = list.currentIndex >= 0 && list.currentIndex < win.shown.length ? win.shown[list.currentIndex] : null
+    return item && item.kind === "entry" ? item.entry : null
+  }
   // Rows of the "Information" block under the preview.
   readonly property var info: {
     const e = win.current
@@ -63,6 +95,13 @@ PanelWindow {
       v: win.ago(e.time)
     })
     return rows
+  }
+
+  function matches(e, q) {
+    if (!q)
+      return true
+
+    return e.type === "image" ? ("image " + e.mime).indexOf(q) >= 0 : e.text.toLowerCase().indexOf(q) >= 0
   }
 
   function fmtSize(b) {
@@ -103,16 +142,67 @@ PanelWindow {
     win.closeLauncher()
   }
 
-  function targetIndex() {
-    if (win.keepSelection)
-      return win.shown.length > 0 ? Math.min(win.savedIndex, win.shown.length - 1) : -1
+  function isSelectable(i) {
+    return i >= 0 && i < win.shown.length && win.shown[i].kind === "entry"
+  }
 
-    return win.shown.length > 0 ? 0 : -1
+  function firstSelectable() {
+    for (let i = 0; i < win.shown.length; i++)
+      if (win.isSelectable(i)) {
+        return i
+      }
+    return -1
+  }
+
+  function nextSelectable(from, step) {
+    let i = from
+    while (true) {
+      i += step
+      if (i < 0 || i >= win.shown.length)
+        return from
+
+      if (win.isSelectable(i))
+        return i
+    }
+  }
+
+  function indexForId(id) {
+    if (!id)
+      return -1
+
+    for (let i = 0; i < win.shown.length; i++) {
+      const item = win.shown[i]
+      if (item.kind === "entry" && item.entry.id === id)
+        return i
+    }
+    return -1
+  }
+
+  function targetIndex() {
+    if (win.keepSelection) {
+      const byId = win.indexForId(win.savedId)
+      if (byId >= 0)
+        return byId
+
+      let i = Math.min(win.savedIndex, win.shown.length - 1)
+      while (i >= 0 && !win.isSelectable(i))
+        i--
+      if (i >= 0)
+        return i
+
+      for (let j = 0; j < win.shown.length; j++)
+        if (win.isSelectable(j)) {
+          return j
+        }
+      return -1
+    }
+    return win.firstSelectable()
   }
 
   function syncSelection() {
     list.currentIndex = win.targetIndex()
     win.keepSelection = false
+    win.savedId = ""
     if (list.currentIndex >= 0)
       list.positionViewAtIndex(list.currentIndex, ListView.Contain)
   }
@@ -122,8 +212,19 @@ PanelWindow {
     if (!e)
       return
     win.savedIndex = list.currentIndex
+    win.savedId = e.id
     win.keepSelection = true
     win.store.remove(e.id)
+  }
+
+  function togglePinCurrent() {
+    const e = win.current
+    if (!e)
+      return
+    win.savedIndex = list.currentIndex
+    win.savedId = e.id
+    win.keepSelection = true
+    win.store.togglePin(e.id)
   }
 
   function openLauncher() {
@@ -227,11 +328,13 @@ PanelWindow {
           if (event.key === Qt.Key_Escape) {
             win.closeLauncher()
           } else if (event.key === Qt.Key_Down || (ctrl && event.key === Qt.Key_N)) {
-            list.incrementCurrentIndex()
-          } else if (event.key === Qt.Key_Up || (ctrl && event.key === Qt.Key_P)) {
-            list.decrementCurrentIndex()
+            list.currentIndex = win.nextSelectable(list.currentIndex, 1)
+          } else if (event.key === Qt.Key_Up || (ctrl && event.key === Qt.Key_K)) {
+            list.currentIndex = win.nextSelectable(list.currentIndex, -1)
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             win.choose(win.current)
+          } else if (ctrl && event.key === Qt.Key_P) {
+            win.togglePinCurrent()
           } else if (ctrl && event.key === Qt.Key_D) {
             if (event.modifiers & Qt.ShiftModifier)
               win.store.clear()
@@ -300,22 +403,37 @@ PanelWindow {
           margins: 8
         }
 
-        delegate: Rectangle {
+        delegate: Item {
           required property var modelData
           required property int index
 
           width: ListView.view.width
-          height: 36
-          radius: 8
-          color: ListView.isCurrentItem ? theme.selection : "transparent"
+          height: modelData.kind === "header" ? 28 : 36
 
-          Text {
-            text: win.label(modelData)
-            textFormat: Text.PlainText
-            color: theme.text
-            font.family: theme.textFont
-            font.pixelSize: 14
-            elide: Text.ElideRight
+          Rectangle {
+            anchors.fill: parent
+            visible: modelData.kind === "entry"
+            radius: 8
+            color: list.currentIndex === index ? theme.selection : "transparent"
+          }
+
+          Label {
+            visible: modelData.kind === "header"
+            text: modelData.title || ""
+            color: theme.subdued
+            font.pixelSize: 11
+            font.family: theme.font
+
+            anchors {
+              left: parent.left
+              leftMargin: 10
+              verticalCenter: parent.verticalCenter
+            }
+          }
+
+          RowLayout {
+            visible: modelData.kind === "entry"
+            spacing: 8
 
             anchors {
               left: parent.left
@@ -324,13 +442,33 @@ PanelWindow {
               leftMargin: 12
               rightMargin: 12
             }
+
+            Text {
+              Layout.fillWidth: true
+              text: modelData.kind === "entry" ? win.label(modelData.entry) : ""
+              textFormat: Text.PlainText
+              color: theme.text
+              font.family: theme.textFont
+              font.pixelSize: 14
+              elide: Text.ElideRight
+            }
+
+            Icon {
+              visible: modelData.kind === "entry" && !!modelData.entry.pinned
+              name: "push_pin"
+              color: theme.subdued
+              font.family: theme.iconFont
+              font.pixelSize: 14
+              Layout.alignment: Qt.AlignVCenter
+            }
           }
 
           MouseArea {
             anchors.fill: parent
+            enabled: modelData.kind === "entry"
             hoverEnabled: true
             onPositionChanged: list.currentIndex = index
-            onClicked: win.choose(modelData)
+            onClicked: win.choose(modelData.entry)
           }
         }
       }

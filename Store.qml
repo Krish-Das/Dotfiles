@@ -16,9 +16,36 @@ Scope {
   function add(o) {
     if (!o || !o.hash)
       return
-    const list = store.entries.filter(function (e) {
-      return e.id !== o.hash
-    })
+    let existing = null
+    const list = []
+    for (let i = 0; i < store.entries.length; i++) {
+      const e = store.entries[i]
+      if (e.id === o.hash)
+        existing = e
+      else
+        list.push(e)
+    }
+    if (existing && existing.pinned) {
+      // Keep pinned entry in place and keep its pin; refresh content/time.
+      const kept = store.entries.map(function (e) {
+        if (e.id !== o.hash)
+          return e
+
+        return {
+          id: o.hash,
+          type: o.type,
+          text: o.text || "",
+          mime: o.mime || "",
+          path: o.path || "",
+          bytes: o.bytes || 0,
+          time: Date.now(),
+          pinned: true
+        }
+      })
+      store.entries = kept
+      store.save()
+      return
+    }
     list.unshift({
       id: o.hash,
       type: o.type,
@@ -26,9 +53,22 @@ Scope {
       mime: o.mime || "",
       path: o.path || "",
       bytes: o.bytes || 0,
-      time: Date.now()
+      time: Date.now(),
+      pinned: false
     })
-    store.deleteFiles(list.splice(store.maxEntries))
+    // Keep all pinned entries; trim oldest non-pinned beyond the cap.
+    let overflow = list.length - store.maxEntries
+    if (overflow > 0) {
+      const trimmed = []
+      for (let i = list.length - 1; i >= 0 && overflow > 0; i--) {
+        if (!list[i].pinned) {
+          trimmed.push(list[i])
+          list.splice(i, 1)
+          overflow--
+        }
+      }
+      store.deleteFiles(trimmed)
+    }
     store.entries = list
     store.save()
   }
@@ -62,8 +102,43 @@ Scope {
   }
 
   function clear() {
-    store.deleteFiles(store.entries)
-    store.entries = []
+    const removed = []
+    const kept = []
+    for (let i = 0; i < store.entries.length; i++) {
+      const e = store.entries[i]
+      if (e.pinned)
+        kept.push(e)
+      else
+        removed.push(e)
+    }
+    if (removed.length === 0)
+      return
+    store.deleteFiles(removed)
+    store.entries = kept
+    store.save()
+  }
+
+  function togglePin(id) {
+    let changed = false
+    const list = store.entries.map(function (e) {
+      if (e.id !== id)
+        return e
+
+      changed = true
+      return {
+        id: e.id,
+        type: e.type,
+        text: e.text || "",
+        mime: e.mime || "",
+        path: e.path || "",
+        bytes: e.bytes || 0,
+        time: e.time || 0,
+        pinned: !e.pinned
+      }
+    })
+    if (!changed)
+      return
+    store.entries = list
     store.save()
   }
 
