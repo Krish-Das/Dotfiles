@@ -1,0 +1,118 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Clipboard history: captures copies with `wl-paste --watch`, keeps the
+// newest 500 in a JSON file, and puts an entry back on the clipboard.
+Scope {
+  id: store
+
+  readonly property int maxEntries: 500
+  readonly property string dir: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/qs-clipboard"
+
+  // Newest first. Each: { id, type: "text"|"image", text, mime, path, bytes, time }
+  // `path` is set for images and for long text (where `text` is only a preview).
+  property var entries: []
+
+  function add(o) {
+    if (!o || !o.hash)
+      return
+    const list = store.entries.filter(function (e) {
+      return e.id !== o.hash
+    })
+    list.unshift({
+      id: o.hash,
+      type: o.type,
+      text: o.text || "",
+      mime: o.mime || "",
+      path: o.path || "",
+      bytes: o.bytes || 0,
+      time: Date.now()
+    })
+    const dropped = list.splice(store.maxEntries)
+    const files = dropped.map(function (e) {
+      return e.path
+    }).filter(function (p) {
+      return p
+    })
+    if (files.length)
+      Quickshell.execDetached(["rm", "-f", "--"].concat(files))
+    store.entries = list
+    store.save()
+  }
+
+  function save() {
+    file.setText(JSON.stringify({
+      v: 1,
+      entries: store.entries
+    }))
+  }
+
+  function copy(e) {
+    if (e.path) {
+      // Contents never go through argv: wl-copy reads the file on stdin.
+      cp.command = ["sh", "-c", 'exec wl-copy ${1:+--type "$1"} <"$2"', "qs-clipboard", e.type === "image" ? e.mime : "", e.path]
+      cp.stdinEnabled = false
+    } else {
+      cp.command = ["wl-copy"]
+      cp.pendingText = e.text
+      cp.stdinEnabled = true
+    }
+    cp.running = true
+  }
+
+  Process {
+    id: cp
+    property string pendingText: ""
+    onStarted: {
+      if (!cp.stdinEnabled)
+        return
+      cp.write(cp.pendingText)
+      cp.pendingText = ""
+      cp.stdinEnabled = false
+    }
+  }
+
+  // 1. make the data dir  2. load history  3. start watching
+  Process {
+    command: ["mkdir", "-p", "-m", "700", store.dir]
+    running: true
+    onExited: file.path = store.dir + "/history.json"
+  }
+
+  FileView {
+    id: file
+    atomicWrites: true
+    onLoaded: {
+      try {
+        const d = JSON.parse(file.text())
+        store.entries = Array.isArray(d.entries) ? d.entries : []
+      } catch (e) {
+        store.entries = []
+      }
+      watch.running = true
+    }
+    onLoadFailed: watch.running = true   // no history file yet
+  }
+
+  Process {
+    id: watch
+    command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--watch", "bash", Quickshell.shellPath("capture.sh"), store.dir]
+    stdout: SplitParser {
+      onRead: line => {
+        try {
+          store.add(JSON.parse(line))
+        } catch (e) {
+          console.warn("clipboard: unreadable capture line:", e)
+        }
+      }
+    }
+    onExited: retry.restart()   // a dead watcher silently stops the history
+  }
+
+  Timer {
+    id: retry
+    interval: 3000
+    onTriggered: watch.running = true
+  }
+}
