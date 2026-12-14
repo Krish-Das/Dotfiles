@@ -12,9 +12,8 @@ PanelWindow {
   required property var store
   property string query: ""
   property real now: Date.now()
-  property bool keepSelection: false
-  property int savedIndex: 0
-  property string savedId: ""
+  // Entry to highlight after the next list rebuild (set by delete / pin).
+  property string pendingId: ""
   // Flat list model: section headers + entries. Headers are not selectable.
   readonly property var shown: {
     const q = win.query.trim().toLowerCase()
@@ -178,31 +177,21 @@ PanelWindow {
     return -1
   }
 
-  function targetIndex() {
-    if (win.keepSelection) {
-      const byId = win.indexForId(win.savedId)
-      if (byId >= 0)
-        return byId
-
-      let i = Math.min(win.savedIndex, win.shown.length - 1)
-      while (i >= 0 && !win.isSelectable(i))
-        i--
-      if (i >= 0)
-        return i
-
-      for (let j = 0; j < win.shown.length; j++)
-        if (win.isSelectable(j)) {
-          return j
-        }
-      return -1
-    }
-    return win.firstSelectable()
+  // Id of the entry to highlight once entry `i` is gone: next, else previous.
+  function neighborId(i) {
+    for (let j = i + 1; j < win.shown.length; j++)
+      if (win.isSelectable(j))
+        return win.shown[j].entry.id
+    for (let j = i - 1; j >= 0; j--)
+      if (win.isSelectable(j))
+        return win.shown[j].entry.id
+    return ""
   }
 
   function syncSelection() {
-    list.currentIndex = win.targetIndex()
-    win.keepSelection = false
-    win.savedId = ""
+    const byId = win.indexForId(win.pendingId)
+    list.currentIndex = byId >= 0 ? byId : win.firstSelectable()
+    win.pendingId = ""
     if (list.currentIndex >= 0)
       list.positionViewAtIndex(list.currentIndex, ListView.Contain)
   }
@@ -211,9 +200,7 @@ PanelWindow {
     const e = win.current
     if (!e)
       return
-    win.savedIndex = list.currentIndex
-    win.savedId = e.id
-    win.keepSelection = true
+    win.pendingId = win.neighborId(list.currentIndex)
     win.store.remove(e.id)
   }
 
@@ -221,9 +208,7 @@ PanelWindow {
     const e = win.current
     if (!e)
       return
-    win.savedIndex = list.currentIndex
-    win.savedId = e.id
-    win.keepSelection = true
+    win.pendingId = e.id
     win.store.togglePin(e.id)
   }
 
@@ -241,7 +226,7 @@ PanelWindow {
     win.query = ""
     input.text = ""
     win.now = Date.now()
-    win.keepSelection = false
+    win.pendingId = ""
     win.visible = true
     Qt.callLater(win.syncSelection)
   }
@@ -254,7 +239,8 @@ PanelWindow {
     win.visible ? closeLauncher() : openLauncher()
   }
 
-  onShownChanged: win.syncSelection()
+  // Deferred: the ListView resets its own currentIndex when the model changes.
+  onShownChanged: Qt.callLater(win.syncSelection)
   visible: false
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
