@@ -37,7 +37,18 @@ Rectangle {
     }
 
     Icon {
-      text: "volume_up"
+      id: audio
+
+      Layout.alignment: Qt.AlignVCenter
+      color: Audio.tone
+      name: Audio.icon
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+
+        onClicked: Audio.toggleMute()
+      }
     }
   }
 
