@@ -454,3 +454,7 @@ hl.window_rule({
   move = "20 monitor_h-120",
   float = true,
 })
+
+-- Load local, machine-specific overrides without erroring if missing.
+-- Put your own tweaks in overrides.lua (git-ignored).
+pcall(require, "overrides")
