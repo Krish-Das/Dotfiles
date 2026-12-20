@@ -1,0 +1,42 @@
+[Default Applications]
+
+# Browser and web links
+x-scheme-handler/mailto=helium.desktop
+x-scheme-handler/http=helium.desktop
+x-scheme-handler/https=helium.desktop
+x-scheme-handler/about=helium.desktop
+x-scheme-handler/unknown=helium.desktop
+text/html=helium.desktop
+application/xhtml+xml=helium.desktop
+
+# Documents
+application/pdf=helium.desktop
+text/markdown=helium.desktop
+
+# Video player: mpv
+video/mp4=mpv.desktop
+video/mkv=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/ogg=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/x-flv=mpv.desktop
+video/x-ms-wmv=mpv.desktop
+video/mpeg=mpv.desktop
+video/quicktime=mpv.desktop
+image/gif=mpv.desktop
+
+# Image viewer: swayimg
+image/jpeg=swayimg.desktop
+image/png=swayimg.desktop
+image/bmp=swayimg.desktop
+image/webp=swayimg.desktop
+image/tiff=swayimg.desktop
+image/x-xbitmap=swayimg.desktop
+image/x-portable-bitmap=swayimg.desktop
+image/x-portable-graymap=swayimg.desktop
+image/x-portable-pixmap=swayimg.desktop
+
+# Editors and other apps
+x-scheme-handler/t3code=t3code-url-handler.desktop
+x-scheme-handler/vscode=com.visualstudio.code.desktop
