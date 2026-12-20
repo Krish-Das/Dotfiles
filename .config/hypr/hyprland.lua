@@ -123,7 +123,7 @@ hl.config({
     inactive_opacity = 1.0,
 
     shadow = {
-      enabled = true,
+      enabled = false,
       range = 4,
       render_power = 3,
       color = 0xee1a1a1a,
@@ -215,8 +215,9 @@ hl.config({
 
 hl.config({
   misc = {
-    force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
-    disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
+    force_default_wallpaper = 0, -- 0/1 disable the anime default wallpaper (2 enables, -1 random)
+    disable_hyprland_logo = true, -- no random Hyprland logo / anime girl background
+    disable_splash_rendering = true, -- no splash text on the background (needs a monitor reload)
   },
 })
 
@@ -245,13 +246,15 @@ hl.config({
     repeat_rate = 50,
     repeat_delay = 300,
 
-    follow_mouse = 1,
+    follow_mouse = 0,
 
-    sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
-    accel_profile = flat,
+    sensitivity = 0.7, -- -1.0 - 1.0, 0 means no modification.
+    accel_profile = "flat",
 
     touchpad = {
       natural_scroll = true,
+      disable_while_typing = true,
+      scroll_factor = 0.25,
     },
   },
 })
@@ -277,6 +280,7 @@ hl.device({
 hl.config({
   cursor = {
     no_warps = true,
+    hide_on_key_press = true,
   },
 })
 
