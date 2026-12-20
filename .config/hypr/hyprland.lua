@@ -306,7 +306,7 @@ hl.bind(
 )
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 -- Switch keyboard layout (dvorak <-> qwerty)
-hl.bind(mainMod .. " + ALT + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+hl.bind(mainMod .. " + ALT + space", hl.dsp.exec_cmd("~/.config/hypr/scripts/cycle-layout.sh"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.layout("togglesplit"))
 
