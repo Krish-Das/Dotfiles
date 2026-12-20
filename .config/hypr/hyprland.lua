@@ -255,6 +255,8 @@ hl.config({
       natural_scroll = true,
       disable_while_typing = true,
       scroll_factor = 0.25,
+      drag_lock = true,
+      drag_3fg = true,
     },
   },
 })
