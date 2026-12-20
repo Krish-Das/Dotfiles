@@ -29,6 +29,14 @@ hl.config({
   },
 })
 
+-- unscale Xwayland for HiDPI screens
+-- fixes pixelated text
+hl.config({
+  xwayland = {
+    force_zero_scaling = true,
+  },
+})
+
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
