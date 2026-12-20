@@ -1,3 +1,11 @@
 --no-folding
 --target=$HOME
---ignore='^AGENTS\.md$'
+--ignore='.*\.md$'
+--ignore='^assets$'
+--ignore='^\.git$'
+--ignore='^\.gitignore$'
+--ignore='^\.stowrc$'
+--ignore='^LICENSE.*$'
+--ignore='.*\.swp$'
+--ignore='.*~$'
+--ignore='^\.DS_Store$'
