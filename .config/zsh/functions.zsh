@@ -77,6 +77,30 @@ ssh-cache() {
   fi
 }
 
+# rsyncr [rsync opts] SRC... DEST
+# Run rsync and retry after a dropped connection.
+rsyncr() {
+  if (( $# < 2 )); then
+    _err "usage: rsyncr [rsync opts] SRC... DEST"
+    return 2
+  fi
+
+  local rc
+  while true; do
+    rsync -ah --partial-dir=.rsync-partial --timeout=60 --no-inc-recursive \
+      --info=progress2,stats2 --itemize-changes --protect-args \
+      -e 'ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=4' "$@"
+    rc=$?
+    case $rc in
+      10 | 12 | 30 | 35 | 255)
+        _warn "connection lost (exit $rc), retry in 5 s"
+        sleep 5
+        ;;
+      *) return $rc ;;
+    esac
+  done
+}
+
 # Open a project
 rp() {
   local script="$HOME/.local/bin/rp.sh"
