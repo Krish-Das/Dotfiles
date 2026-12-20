@@ -1,0 +1,7 @@
+--smart-case
+--colors=match:fg:green
+--engine=auto
+--hidden
+
+--glob=!.git/
+--glob=!node_modules/
