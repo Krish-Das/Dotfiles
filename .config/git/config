@@ -1,13 +1,5 @@
-[user]
-  email = krish@upsher.dev
-  name = Krish-Das
-  signingkey = /home/upsher/.ssh/id_ed25519.pub
-
 [gpg]
   format = ssh
-
-[gpg "ssh"]
-  allowedSignersFile = /home/upsher/.ssh/allowed_signers
 
 [commit]
   gpgsign = true
@@ -58,3 +50,4 @@
 
 [gitbutler]
   signCommits = true
+  aiModelProvider = anthropic
