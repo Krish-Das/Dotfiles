@@ -413,6 +413,22 @@ hl.window_rule({
   no_focus = true,
 })
 
+-- Image viewers: always floating, size set by the app
+hl.window_rule({
+  name = "image-viewers-float",
+  match = { class = "^(imv|swayimg|feh)$" },
+  float = true,
+  rounding = 0,
+})
+
+-- Blip: floating, no border
+hl.window_rule({
+  name = "blip-float-noborder",
+  match = { class = "^MainKt$" },
+  float = true,
+  border_size = 0,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",
@@ -420,6 +436,13 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Quickshell bar (layer namespace "quickshell"): enable background blur
+hl.layer_rule({
+  name = "blur-quickshell-bar",
+  match = { namespace = "^quickshell$" },
+  blur = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({
