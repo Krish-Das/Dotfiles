@@ -1,0 +1,30 @@
+gui:
+  theme:
+    activeBorderColor:
+      - white
+    inactiveBorderColor:
+      - black
+    defaultFgColor:
+      - default
+    selectedLineBgColor:
+      - black
+  commitLength:
+    show: true
+  screenMode: half # normal | half | full
+  border: single
+  expandFocusedSidePanel: true
+  expandedSidePanelWeight: 5
+  commitAuthorShortLength: 0
+  commitAuthorLongLength: 0
+  showRandomTip: false
+  showCommandLog: false
+  showBottomLine: false
+  showListFooter: false
+git:
+  diffRenderers:
+    - command: delta --paging=never --diff-so-fancy --detect-dark-light=always
+      colorArg: always
+  overrideGpg: true
+update:
+  method: prompt
+  days: 0
