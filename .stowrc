@@ -1,0 +1,3 @@
+--no-folding
+--target=$HOME
+--ignore='^AGENTS\.md$'
