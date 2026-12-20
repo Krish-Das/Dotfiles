@@ -79,5 +79,10 @@ alias pscpu='ps auxf | sort -nr -k 3 | head -5'
 # systemd
 alias mach_list_systemctl="systemctl list-unit-files --state=enabled"
 
+alias camon="sudo modprobe uvcvideo"
+alias camoff="sudo modprobe -r uvcvideo"
+alias micon="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0"
+alias micoff="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 1"
+
 # Check startup time of zsh
 alias zsh_time="time zsh -i -l -c exit"
