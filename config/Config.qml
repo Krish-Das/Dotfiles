@@ -19,6 +19,7 @@ Singleton {
 
       property JsonObject bar: JsonObject {
         property bool autoHide: true
+        property int height: 28
       }
     }
   }

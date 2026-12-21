@@ -19,7 +19,7 @@ PanelWindow {
 
   // auto-hide floats over windows, pinned reserves the bar's height
   exclusionMode: autoHide ? ExclusionMode.Ignore : ExclusionMode.Auto
-  implicitHeight: 32
+  implicitHeight: Config.bar.height
   screen: modelData
 
   // only this area takes mouse input, the rest clicks through

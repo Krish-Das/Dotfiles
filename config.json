@@ -1,5 +1,6 @@
 {
   "bar": {
-    "autoHide": true
+    "autoHide": true,
+    "height": 28
   }
 }
