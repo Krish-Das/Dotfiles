@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../audio"
 import "../netspeed"
 import qs.components
 import qs.theme
@@ -26,12 +27,7 @@ Rectangle {
     anchors.centerIn: parent
     spacing: 4
 
-    Ui.Icon {
-      id: audio
-
-      Layout.alignment: Qt.AlignVCenter
-      fill: true
-      text: "volume_up"
+    AudioIndicator {
     }
 
     Ui.Icon {
