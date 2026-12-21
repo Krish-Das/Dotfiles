@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import "config"
+import "modules/battery" as Battery
 import "theme"
 
 PanelWindow {
@@ -67,6 +68,9 @@ PanelWindow {
         right: parent.right
         rightMargin: 4
         top: parent.top
+      }
+
+      Battery.BatteryIndicator {
       }
     }
   }
