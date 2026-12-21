@@ -2,19 +2,23 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "config"
 import "theme"
 
 PanelWindow {
   id: barWindow
 
+  // false = always visible, windows shrink to make room
+  property bool autoHide: Config.bar.autoHide
   required property var modelData
-  property bool shown: false
+  property bool revealed: false
+  readonly property bool shown: !autoHide || revealed
 
   WlrLayershell.layer: WlrLayer.Top
   color: "transparent"
 
-  // float over windows; fullscreen windows cover the Top layer
-  exclusionMode: ExclusionMode.Ignore
+  // auto-hide floats over windows, pinned reserves the bar's height
+  exclusionMode: autoHide ? ExclusionMode.Ignore : ExclusionMode.Auto
   implicitHeight: 32
   screen: modelData
 
@@ -83,7 +87,7 @@ PanelWindow {
       onHoveredChanged: {
         if (hovered) {
           hideTimer.stop()
-          barWindow.shown = true
+          barWindow.revealed = true
         } else {
           hideTimer.restart()
         }
@@ -96,6 +100,6 @@ PanelWindow {
 
     interval: 300
 
-    onTriggered: barWindow.shown = false
+    onTriggered: barWindow.revealed = false
   }
 }
