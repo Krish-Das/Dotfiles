@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import "config"
 import "modules/battery" as Battery
+import "modules/statusarea" as StatusArea
 import "modules/workspaces" as Workspaces
 import "theme"
 
@@ -106,6 +107,9 @@ PanelWindow {
         right: parent.right
         rightMargin: 4
         top: parent.top
+      }
+
+      StatusArea.StatusArea {
       }
 
       Battery.BatteryIndicator {
