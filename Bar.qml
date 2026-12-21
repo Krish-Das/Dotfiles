@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import "config"
 import "modules/battery" as Battery
+import "modules/workspaces" as Workspaces
 import "theme"
 
 PanelWindow {
@@ -48,11 +49,19 @@ PanelWindow {
     }
 
     RowLayout {
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      anchors.top: parent.top
-      spacing: 4
-      width: parent.height
+      spacing: 0
+
+      anchors {
+        bottom: parent.bottom
+        left: parent.left
+        leftMargin: 4
+        rightMargin: 4
+        top: parent.top
+      }
+
+      Workspaces.Hyprland {
+        screen: barWindow.screen
+      }
     }
 
     Clock {
