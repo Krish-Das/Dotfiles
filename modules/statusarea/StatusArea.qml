@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../audio"
+import "../neticon"
 import "../netspeed"
 import qs.components
 import qs.theme
@@ -30,11 +31,7 @@ Rectangle {
     AudioIndicator {
     }
 
-    Ui.Icon {
-      id: network
-
-      Layout.alignment: Qt.AlignVCenter
-      text: "network_wifi_3_bar"
+    NetIcon {
     }
 
     NetworkSpeed {
