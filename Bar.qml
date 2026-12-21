@@ -12,6 +12,7 @@ PanelWindow {
 
   // false = always visible, windows shrink to make room
   property bool autoHide: Config.bar.autoHide
+  readonly property bool hovering: triggerHover.hovered || contentHover.hovered
   required property var modelData
   property bool revealed: false
   readonly property bool shown: !autoHide || revealed
@@ -29,59 +30,19 @@ PanelWindow {
     item: trigger
   }
 
+  onHoveringChanged: {
+    if (hovering) {
+      hideTimer.stop()
+      revealed = true
+    } else {
+      hideTimer.restart()
+    }
+  }
+
   anchors {
     bottom: true
     left: true
     right: true
-  }
-
-  Rectangle {
-    color: Theme.dark5
-    height: parent.height
-    width: parent.width
-    y: barWindow.shown ? 0 : height
-
-    Behavior on y {
-      NumberAnimation {
-        duration: 180
-        easing.type: Easing.OutCubic
-      }
-    }
-
-    RowLayout {
-      spacing: 0
-
-      anchors {
-        bottom: parent.bottom
-        left: parent.left
-        leftMargin: 4
-        rightMargin: 4
-        top: parent.top
-      }
-
-      Workspaces.Hyprland {
-        screen: barWindow.screen
-      }
-    }
-
-    Clock {
-      anchors.centerIn: parent
-    }
-
-    RowLayout {
-      spacing: 0
-
-      anchors {
-        bottom: parent.bottom
-        leftMargin: 4
-        right: parent.right
-        rightMargin: 4
-        top: parent.top
-      }
-
-      Battery.BatteryIndicator {
-      }
-    }
   }
 
   Item {
@@ -97,13 +58,57 @@ PanelWindow {
     }
 
     HoverHandler {
-      onHoveredChanged: {
-        if (hovered) {
-          hideTimer.stop()
-          barWindow.revealed = true
-        } else {
-          hideTimer.restart()
-        }
+      id: triggerHover
+    }
+  }
+
+  Rectangle {
+    color: Theme.dark5
+    height: parent.height
+    width: parent.width
+    y: barWindow.shown ? 0 : height
+
+    Behavior on y {
+      NumberAnimation {
+        duration: 180
+        easing.type: Easing.OutCubic
+      }
+    }
+
+    HoverHandler {
+      id: contentHover
+    }
+
+    RowLayout {
+      spacing: 0
+
+      anchors {
+        bottom: parent.bottom
+        left: parent.left
+        leftMargin: 4
+        top: parent.top
+      }
+
+      Workspaces.Hyprland {
+        screen: barWindow.screen
+      }
+    }
+
+    Clock {
+      anchors.centerIn: parent
+    }
+
+    RowLayout {
+      spacing: 4
+
+      anchors {
+        bottom: parent.bottom
+        right: parent.right
+        rightMargin: 4
+        top: parent.top
+      }
+
+      Battery.BatteryIndicator {
       }
     }
   }
