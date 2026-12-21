@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../netspeed"
 import qs.components
 import qs.theme
 
@@ -38,6 +39,9 @@ Rectangle {
 
       Layout.alignment: Qt.AlignVCenter
       text: "network_wifi_3_bar"
+    }
+
+    NetworkSpeed {
     }
   }
 }
