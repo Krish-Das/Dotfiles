@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+link="$HOME/.local/state/wallpaper"
+dir="$HOME/Pictures/Wallpapers"
+
+img=${1:-$(fd -a -t f -e png -e jpg -e jpeg . "$dir" | fzf)}
+[ -f "$img" ] || {
+  echo "not a file: $img" >&2; exit 1
+}
+
+case $(file -Lb --mime-type -- "$img") in
+image/*) ;;
+*)
+  echo "not an image: $img" >&2; exit 1
+  ;;
+esac
+
+img=$(realpath -- "$img")
+mkdir -p "${link%/*}"
+ln -sfn "$img" "$link"
+
+pkill -x swaybg || true
+setsid -f swaybg -i "$link" -m fill >/dev/null 2>&1
