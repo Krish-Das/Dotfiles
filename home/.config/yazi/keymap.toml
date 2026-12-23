@@ -16,6 +16,6 @@ run = "cd ~/Videos"
 desc = "Goto ~/Videos"
 
 [[mgr.prepend_keymap]]
-on = ["g", "r"]
-run = "cd ~/Repos"
-desc = "Goto ~/Repos"
+on = ["g", "w"]
+run = "cd ~/Work"
+desc = "Goto ~/Work"
