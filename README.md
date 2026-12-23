@@ -2,6 +2,24 @@
 
 Personal dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-Hyprland keybindings: [.config/hypr/KEYBINDINGS.md](.config/hypr/KEYBINDINGS.md)
+## Install
+
+Run stow from inside each package. Each package has its own `.stowrc`, and stow only reads it from the current directory.
+
+```sh
+cd ~/dots/home && stow home   # links to ~
+cd ~/dots/bin && stow bin     # links to ~/.local/bin
+```
+
+Add `-n -v` to preview the changes first. Use `-D` to remove the links.
+
+## Layout
+
+- `home/`: stow package for `~`
+- `bin/`: stow package for `~/.local/bin`
+- `util-scripts/`: scripts to run when needed, not stowed
+- `system/`: system files (`link/` is linked, `copy/` is installed as root)
+
+Hyprland keybindings: [home/.config/hypr/KEYBINDINGS.md](home/.config/hypr/KEYBINDINGS.md)
 
 ![Screenshot](assets/screenshots/20261220_181106.png)
