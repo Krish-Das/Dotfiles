@@ -16,9 +16,9 @@ Thumbs.db
 .netrwhist
 
 # tool-managed/downloaded files
-.config/tmux/plugins/*
-.local/share/nvim/*
-.cache/*
+home/.config/tmux/plugins/*
+home/.local/share/nvim/*
+home/.cache/*
 
 # logs
 *.log
