@@ -52,12 +52,13 @@ buncomp() {
 
 # Edit a dotfile, chosen with fzf
 conf() {
-  local dir="$HOME/Dotfiles" file
-  file=$(fd --type f --hidden --no-ignore --exclude .git --max-depth 4 . "$dir" |
+  local dir="$HOME/dots" file
+  file=$(fd --type f --hidden --no-ignore --exclude .git --exclude node_modules \
+    --base-directory "$dir" . |
     fzf --cycle) || return
 
   if [[ -n $file ]]; then
-    "${EDITOR:-vi}" "$file"
+    "${EDITOR:-vi}" "$dir/$file"
   else
     echo "No file selected." >&2
     return 1
