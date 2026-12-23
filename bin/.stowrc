@@ -1,0 +1,5 @@
+--dir=..
+--target=$HOME/.local/bin
+--no-folding
+--ignore='^\.stowrc$'
+--ignore='.*\.swp$'
