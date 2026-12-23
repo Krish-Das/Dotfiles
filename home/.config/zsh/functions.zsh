@@ -103,8 +103,8 @@ rsyncr() {
 }
 
 # Open a project
-rp() {
-  local script="$HOME/.local/bin/rp.sh"
+work() {
+  local script="$HOME/.local/bin/work.sh"
 
   case "$1" in
     -h | --help) "$script" "$@" ;;
