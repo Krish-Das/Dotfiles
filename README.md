@@ -13,6 +13,14 @@ cd ~/dots/bin && stow bin     # links to ~/.local/bin
 
 Add `-n -v` to preview the changes first. Use `-D` to remove the links.
 
+### System files
+
+Copy the files in `system/copy/` to `/` as root. This needs `fd` and `sudo`.
+
+```sh
+~/dots/install-system.sh
+```
+
 ## Layout
 
 - `home/`: stow package for `~`
