@@ -1,0 +1,6 @@
+--dir=..
+--target=$HOME
+--no-folding
+--ignore='^\.stowrc$'
+--ignore='.*\.md$'
+--ignore='.*\.swp$'
