@@ -2,4 +2,5 @@
 --target=$HOME/.local/bin
 --no-folding
 --ignore='^\.stowrc$'
+--ignore='.*\.md$'
 --ignore='.*\.swp$'
