@@ -24,6 +24,8 @@ Singleton {
   readonly property var wifiNetwork: wifiDevice?.networks.values.find(n => n.connected) ?? null
   readonly property bool wired: devices.some(d => d.type === DeviceType.Wired && d.connected)
 
+  onWifiNetworkChanged: console.log("wifi", wifiNetwork ? wifiNetwork.signalStrength : "none", typeof (wifiNetwork ? wifiNetwork.signalStrength : 0))
+
   // Clear the warning soon after a portal login or an outage ends.
   Timer {
     interval: 15000
