@@ -31,14 +31,12 @@ PanelWindow {
     item: trigger
   }
 
-  onHoveringChanged: {
-    if (hovering) {
-      hideTimer.stop()
-      revealed = true
-    } else {
-      hideTimer.restart()
-    }
-  }
+  // State-driven: re-evaluated on any change, so it can't get stuck
+  // if a hover transition is missed during the mask/size change.
+  onHoveringChanged: if (hovering)
+    revealed = true
+  onRevealedChanged: if (!revealed && hovering)
+    revealed = true
 
   anchors {
     bottom: true
@@ -121,6 +119,7 @@ PanelWindow {
     id: hideTimer
 
     interval: 300
+    running: barWindow.revealed && !barWindow.hovering
 
     onTriggered: barWindow.revealed = false
   }
