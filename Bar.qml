@@ -115,6 +115,28 @@ PanelWindow {
     }
   }
 
+  // DEBUG: remove once the hang is found
+  Connections {
+    function onHoveringChanged() {
+      console.log("[bar]", barWindow.screen?.name, "hovering", barWindow.hovering, "trigger", triggerHover.hovered, "content", contentHover.hovered)
+    }
+
+    function onRevealedChanged() {
+      console.log("[bar]", barWindow.screen?.name, "revealed", barWindow.revealed)
+    }
+
+    target: barWindow
+  }
+
+  // DEBUG: heartbeat. If this stops, the main thread is blocked.
+  Timer {
+    interval: 5000
+    repeat: true
+    running: true
+
+    onTriggered: console.log("[bar] alive", barWindow.screen?.name, "revealed", barWindow.revealed, "hovering", barWindow.hovering, "timer", hideTimer.running)
+  }
+
   Timer {
     id: hideTimer
 
