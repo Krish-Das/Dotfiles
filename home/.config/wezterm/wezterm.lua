@@ -7,7 +7,18 @@ c.line_height = 1.0
 c.harfbuzz_features = { "calt=0", "ss01=1", "zero" }
 c.unicode_version = 14
 c.adjust_window_size_when_changing_font_size = false
-c.color_scheme = "Catppuccin Mocha"
+
+local schemes = {
+  "Tokyo Night",
+  "Catppuccin Mocha",
+  "ChallengerDeep",
+  "GitHub Dark",
+}
+c.color_scheme = schemes[2]
+c.colors = {
+  background = "black",
+}
+c.force_reverse_video_cursor = true
 
 c.window_decorations = "NONE"
 c.hide_tab_bar_if_only_one_tab = true
