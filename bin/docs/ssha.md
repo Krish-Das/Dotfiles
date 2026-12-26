@@ -48,10 +48,40 @@ ssha -t 1h ~/.ssh/id_ed25519
 
 The watcher reads the real agent state. A suspend can change when a key expires, so a plain timer could send a wrong alert.
 
+## Monitoring
+
+If this lists no units, the watcher has stopped:
+
+```sh
+systemctl --user list-units --all 'ssha-*'
+```
+
+While it runs:
+
+```sh
+# State, PID, command and recent logs
+systemctl --user status 'ssha-*'
+
+# Live view, updated every 2 s
+watch -n 2 "systemctl --user list-units --all 'ssha-*'"
+
+# Logs, also after it stops
+journalctl --user-unit='ssha-*' -e
+```
+
+In the `status` output, the command line shows `--watch <fingerprint> <end> <key name>`. `<end>` is in epoch seconds. To read it as a time:
+
+```sh
+date -d @<end>
+```
+
+The [`status` command](https://www.freedesktop.org/software/systemd/man/262/systemctl.html) accepts patterns such as `'ssha-*'`. Keep the quotes, so your shell does not expand the `*`.
+
 ## Limits
 
 - The notification can be up to about 30 seconds late.
 - A key that you remove in the last 2 seconds before its end time can cause a notification.
 - A logout or restart can stop the watcher.
+- After `ssh-add -D`, the watcher can take up to 30 seconds to stop. It stops with no notification if you removed the key before its end time.
 - Keys that you add with `ssh-add` directly get no notification.
 - GNOME and GPG agents can behave differently.
