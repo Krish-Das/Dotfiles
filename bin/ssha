@@ -1,0 +1,86 @@
+#!/bin/sh
+# ssha: ssh-add with a desktop notification when the key expires.
+# usage: ssha -t LIFETIME KEYFILE   (LIFETIME: 90, 30m, 1h30m, 1d)
+set -eu
+
+INTERVAL=30
+
+die() {
+  printf 'ssha: %s\n' "$*" >&2; exit 1
+}
+
+to_seconds() {
+  rest=$1 total=0
+  [ -n "$rest" ] || return 1
+  while [ -n "$rest" ]; do
+    n=${rest%%[!0-9]*}
+    [ -n "$n" ] || return 1
+    rest=${rest#"$n"}
+    unit=${rest%"${rest#?}"}
+    rest=${rest#?}
+    while :; do case $n in 0?*) n=${n#0} ;; *) break ;; esac; done
+    case $unit in
+    '' | s | S) mult=1 ;;
+    m | M) mult=60 ;;
+    h | H) mult=3600 ;;
+    d | D) mult=86400 ;;
+    w | W) mult=604800 ;;
+    *) return 1 ;;
+    esac
+    total=$((total + n * mult))
+  done
+  [ "$total" -gt 0 ] || return 1
+  echo "$total"
+}
+
+watch() {
+  fp=$1 end=$2 name=$3
+  while :; do
+    rc=0
+    keys=$(ssh-add -l 2>/dev/null) || rc=$?
+    [ "$rc" -ne 2 ] || exit 0 # agent stopped
+    printf '%s\n' "$keys" | rg -qF -- " $fp " || break
+    left=$((end - $(date +%s)))
+    if [ "$left" -gt $((INTERVAL + 2)) ]; then
+      nap=$INTERVAL
+    elif [ "$left" -gt 2 ]; then
+      nap=$((left - 2)) # check just before the end
+    elif [ "$left" -gt -5 ]; then
+      nap=1
+    else
+      nap=$INTERVAL
+    fi
+    sleep "$nap"
+  done
+  [ "$(date +%s)" -ge $((end - 1)) ] || exit 0 # removed early: no alert
+  notify-send -u critical 'SSH key expired' "$name"
+}
+
+if [ "${1-}" = --watch ]; then
+  shift
+  watch "$@"
+  exit 0
+fi
+
+[ "$#" -eq 3 ] && [ "$1" = -t ] || die 'usage: ssha -t LIFETIME KEYFILE'
+secs=$(to_seconds "$2") || die "bad lifetime: $2"
+key=$3
+
+for cmd in ssh-add ssh-keygen rg notify-send systemd-run systemctl; do
+  command -v "$cmd" >/dev/null || die "missing command: $cmd"
+done
+[ -n "${SSH_AUTH_SOCK-}" ] || die 'SSH_AUTH_SOCK is not set'
+
+self=$(readlink -f -- "$(command -v -- "$0")")
+info=$(ssh-keygen -lf "$key") || die "cannot read fingerprint: $key"
+fp=$(printf '%s\n' "$info" | awk '{print $2}')
+unit=ssha-$(printf '%s' "$fp" | cksum | awk '{print $1}')
+
+ssh-add -t "$secs" "$key"
+end=$(($(date +%s) + secs))
+
+systemctl --user stop "$unit.service" 2>/dev/null || :
+systemd-run --user --quiet --collect --unit="$unit" \
+  --setenv=SSH_AUTH_SOCK="$SSH_AUTH_SOCK" --setenv=PATH="$PATH" \
+  -- "$self" --watch "$fp" "$end" "${key##*/}" ||
+  die 'key added, but the watcher did not start'
