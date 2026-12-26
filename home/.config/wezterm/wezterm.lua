@@ -6,7 +6,6 @@ if wezterm.config_builder then
 end
 
 c.font = wezterm.font_with_fallback({
-	{ family = "TX-02" },
 	{ family = "JetBrainsMono Nerd Font" },
 })
 c.color_scheme = "Catppuccin Mocha"
