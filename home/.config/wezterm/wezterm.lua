@@ -32,4 +32,8 @@ c.window_close_confirmation = "NeverPrompt"
 c.max_fps = 120
 c.animation_fps = 120
 
+c.keys = {
+  { key = "L", mods = "CTRL|SHIFT", action = wezterm.action.ShowLauncher },
+}
+
 return c
