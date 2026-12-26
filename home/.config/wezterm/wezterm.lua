@@ -1,9 +1,5 @@
 local wezterm = require("wezterm")
-local c = {}
-
-if wezterm.config_builder then
-  c = wezterm.config_builder()
-end
+local c = wezterm.config_builder()
 
 c.font = wezterm.font_with_fallback({
   { family = "JetBrainsMono Nerd Font" },
