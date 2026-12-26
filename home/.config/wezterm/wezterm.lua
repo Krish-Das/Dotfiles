@@ -20,14 +20,10 @@ c.colors = {
 }
 c.force_reverse_video_cursor = true
 
-c.window_decorations = "NONE"
+c.window_background_opacity = 1
+c.window_decorations = "RESIZE"
+c.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
 c.hide_tab_bar_if_only_one_tab = true
-c.window_padding = {
-  left = 0,
-  right = 0,
-  top = 0,
-  bottom = 0,
-}
 
 c.max_fps = 120
 c.animation_fps = 120
