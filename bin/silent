@@ -1,0 +1,50 @@
+#!/bin/sh
+# silent: run a program detached from the terminal, with no output.
+# Errors are shown only if it fails within about half a second.
+
+if [ $# -eq 0 ]; then
+    echo "usage: silent command [args...]" >&2
+    exit 2
+fi
+
+if ! command -v -- "$1" >/dev/null 2>&1; then
+    echo "silent: $1: command not found" >&2
+    exit 127
+fi
+
+dir=$(mktemp -d) || exit 1
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 130' INT TERM HUP
+mkfifo "$dir/pipe" || exit 1
+
+# A small helper in its own session runs the program. Its output goes
+# through a pipe: saved for 1 second, then thrown away, so nothing
+# keeps growing on disk. setsid -f avoids '&', which would make the
+# program ignore Ctrl+C signals.
+setsid -f sh -c '
+    dir=$1; shift
+    { timeout 1 cat >"$dir/log"; exec cat >/dev/null; } <"$dir/pipe" &
+    ( : >"$dir/started"; exec "$@" ) >"$dir/pipe" 2>&1
+    status=$?
+    echo "$status" >"$dir/status.tmp" && mv "$dir/status.tmp" "$dir/status"
+' silent-helper "$dir" "$@" </dev/null >/dev/null 2>&1 || exit 1
+
+# Wait for the launch (at most about 2 seconds), then watch it briefly.
+i=0
+while [ ! -e "$dir/started" ] && [ "$i" -lt 40 ]; do
+    sleep 0.05
+    i=$((i + 1))
+done
+if [ ! -e "$dir/started" ]; then
+    echo "silent: $1: could not confirm launch" >&2
+    exit 1
+fi
+sleep 0.5
+
+[ -e "$dir/status" ] || exit 0      # still running
+read -r status <"$dir/status"
+[ "$status" -eq 0 ] && exit 0       # finished cleanly
+
+cat "$dir/log" >&2
+echo "silent: $1: failed with exit status $status" >&2
+exit "$status"
