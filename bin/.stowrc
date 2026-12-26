@@ -3,4 +3,5 @@
 --no-folding
 --ignore='^\.stowrc$'
 --ignore='.*\.md$'
+--ignore='^docs$'
 --ignore='.*\.swp$'

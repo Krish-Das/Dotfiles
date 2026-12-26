@@ -1,5 +1,7 @@
 ## Script usage
 
+- [silent](docs/silent.md): run a program detached from the terminal with no output.
+
 ### `work.sh` script
 
 Pick a project or a worktree from `~/Work` with fzf. The script prints the path.
