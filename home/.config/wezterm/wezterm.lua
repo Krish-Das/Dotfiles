@@ -1,9 +1,12 @@
 local wezterm = require("wezterm")
 local c = wezterm.config_builder()
 
-c.font = wezterm.font_with_fallback({
-  { family = "JetBrainsMono Nerd Font" },
-})
+c.font = wezterm.font("JetBrainsMono Nerd Font")
+c.font_size = 11
+c.line_height = 1.0
+c.harfbuzz_features = { "calt=0", "ss01=1", "zero" }
+c.unicode_version = 14
+c.adjust_window_size_when_changing_font_size = false
 c.color_scheme = "Catppuccin Mocha"
 
 c.window_decorations = "NONE"
