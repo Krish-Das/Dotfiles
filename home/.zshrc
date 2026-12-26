@@ -40,6 +40,7 @@ zsh_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 zstyle ':completion:*' menu no
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 autoload -Uz compinit && compinit
+compdef _precommand silent
 
 # --- Plugins ---
 # zsh-syntax-highlighting must load after other plugins that bind widgets

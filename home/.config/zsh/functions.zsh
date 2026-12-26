@@ -112,20 +112,6 @@ work() {
   esac
 }
 
-# Run a command in the background with no output
-silent() {
-  if ! (( $+commands[$1] + $+functions[$1] + $+aliases[$1] + $+builtins[$1] )); then
-    printf '\033[31mError: %s is not a valid command.\033[0m\n' "$1" >&2
-    return 127
-  fi
-
-  "$@" >/dev/null 2>&1 &
-  local pid=$!
-  disown "$pid"
-  printf '\033[32mRan %s in background silently (PID: %d).\033[0m\n' "$*" "$pid"
-}
-(( $+functions[compdef] )) && compdef _precommand silent # tab completion
-
 # pks [-a] [query...]
 # Fuzzy-browse package info. Read-only, no sudo, never installs.
 #   -a  include AUR (paru or yay)
