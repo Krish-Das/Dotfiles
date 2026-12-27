@@ -9,7 +9,7 @@ Source: `hyprland.lua`. `SUPER` is the main modifier (Windows key).
 | `SUPER + T`           | Open terminal                              |
 | `SUPER + E`           | Open file manager                          |
 | `SUPER + Space`       | Open app launcher                          |
-| `SUPER + C`           | Close window                               |
+| `SUPER + X`           | Close window                               |
 | `SUPER + M`           | Exit Hyprland                              |
 | `SUPER + V`           | Toggle cursor clip                         |
 | `SUPER + Shift + V`   | Toggle clipboard launcher                  |
