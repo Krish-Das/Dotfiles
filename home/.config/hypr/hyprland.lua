@@ -474,5 +474,5 @@ hl.window_rule({
 })
 
 -- Load local, machine-specific overrides without erroring if missing.
--- Put your own tweaks in overrides.lua (git-ignored).
+-- Put your own tweaks in ~/.config/hypr/overrides.lua (not tracked by git).
 pcall(require, "overrides")
