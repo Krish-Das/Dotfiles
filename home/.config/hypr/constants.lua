@@ -1,4 +1,5 @@
 local defaults = {
+  layout = "scrolling", -- "scrolling" or "master"
   mainMod = "SUPER",
   terminal = "footclient -N || foot",
   fileManager = "nautilus",

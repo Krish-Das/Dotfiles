@@ -111,7 +111,7 @@ hl.config({
     -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
     allow_tearing = false,
 
-    layout = "dwindle",
+    layout = constants.layout,
   },
 
   decoration = {
@@ -310,28 +310,13 @@ hl.bind(
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 -- Switch keyboard layout (dvorak <-> qwerty)
 hl.bind(mainMod .. " + ALT + space", hl.dsp.exec_cmd("~/.config/hypr/scripts/cycle-layout.sh"))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + SHIFT + J", hl.dsp.layout("togglesplit"))
 
--- Move focus with mainMod + hjkl (vim-style)
-hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }))
+-- Layout-aware binds (focus, move, join group, resize): see layouts.lua
+require("layouts").setup(constants.layout)
 
--- Move the active window with mainMod + SHIFT + arrow keys
-hl.bind(mainMod .. " + SHIFT + left", hl.dsp.window.move({ direction = "left" }))
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
-hl.bind(mainMod .. " + SHIFT + up", hl.dsp.window.move({ direction = "up" }))
-hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.move({ direction = "down" }))
-
--- Window groups (tabs): toggle, join by direction, cycle, expel
+-- Window groups (tabs): toggle, expel, cycle
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + SHIFT + G", hl.dsp.window.move({ out_of_group = true }))
-hl.bind(mainMod .. " + CTRL + left", hl.dsp.window.move({ into_or_create_group = "left" }))
-hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.move({ into_or_create_group = "right" }))
-hl.bind(mainMod .. " + CTRL + up", hl.dsp.window.move({ into_or_create_group = "up" }))
-hl.bind(mainMod .. " + CTRL + down", hl.dsp.window.move({ into_or_create_group = "down" }))
 hl.bind(mainMod .. " + bracketleft", hl.dsp.group.prev())
 hl.bind(mainMod .. " + bracketright", hl.dsp.group.next())
 

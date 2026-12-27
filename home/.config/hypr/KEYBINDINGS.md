@@ -1,6 +1,8 @@
 # Hyprland Keybindings
 
-Source: `hyprland.lua`. `SUPER` is the main modifier (Windows key).
+Source: `hyprland.lua` and `layouts.lua`. `SUPER` is the main modifier
+(Windows key). Change it in `constants.lua` or `constants_local.lua` (see
+`README.md`).
 
 ## Applications and System
 
@@ -18,16 +20,22 @@ Source: `hyprland.lua`. `SUPER` is the main modifier (Windows key).
 
 ## Window Layout
 
-| Key                 | Action                 |
-| ------------------- | ---------------------- |
-| `SUPER + Ctrl + V`  | Toggle floating        |
-| `SUPER + P`         | Toggle pseudo-tiling   |
-| `SUPER + Shift + J` | Toggle split direction |
-| `SUPER + F`         | Fullscreen (hides bar) |
-| `SUPER + Shift + F` | Maximize (keeps bar)   |
-| `ALT + Tab`         | Focus last window      |
+| Key                 | Action                          |
+| ------------------- | ------------------------------- |
+| `SUPER + Ctrl + V`  | Toggle floating                 |
+| `SUPER + P`         | Toggle pseudo-tiling (master)   |
+| `SUPER + Shift + J` | Toggle split direction (master) |
+| `SUPER + F`         | Fullscreen (hides bar)          |
+| `SUPER + Shift + F` | Maximize (keeps bar)            |
+| `ALT + Tab`         | Focus last window               |
+
+`SUPER + P` and `SUPER + Shift + J` change in scrolling. See
+[Scrolling Layout](#scrolling-layout).
 
 ## Focus and Move
+
+These keys work in both layouts. In scrolling, some change. See
+[Scrolling Layout](#scrolling-layout).
 
 | Key                     | Action            |
 | ----------------------- | ----------------- |
@@ -42,7 +50,38 @@ Source: `hyprland.lua`. `SUPER` is the main modifier (Windows key).
 | `SUPER + Left mouse`    | Drag window       |
 | `SUPER + Right mouse`   | Resize window     |
 
+## Scrolling Layout
+
+Set `layout` in `constants.lua` (or `constants_local.lua`) to `scrolling` or
+`master`, then reload. Binds are defined in `layouts.lua`. Keys not listed
+here are the same as in the master layout.
+
+| Key                     | Action in scrolling                    |
+| ----------------------- | -------------------------------------- |
+| `SUPER + H`             | Focus column on the left               |
+| `SUPER + L`             | Focus column on the right              |
+| `SUPER + K`             | Focus window above, in the same column |
+| `SUPER + J`             | Focus window below, in the same column |
+| `SUPER + Shift + Left`  | Swap column with the one on the left   |
+| `SUPER + Shift + Right` | Swap column with the one on the right  |
+| `SUPER + Shift + Up`    | Move window up, in the same column     |
+| `SUPER + Shift + Down`  | Move window down, in the same column   |
+| `SUPER + Ctrl + Left`   | Move window to the previous column     |
+| `SUPER + Ctrl + Right`  | Move window to the next column         |
+| `SUPER + P`             | Fit active column                      |
+| `SUPER + C`             | Center column                          |
+| `SUPER + R`             | Cycle preset column widths             |
+| `SUPER + =`             | Widen column by 10%                    |
+| `SUPER + -`             | Narrow column by 10%                   |
+| `SUPER + Shift + =`     | Next preset width                      |
+| `SUPER + Shift + -`     | Previous preset width                  |
+
+`SUPER + Shift + J` (toggle split) is not bound in scrolling.
+
 ## Window Groups (Tabs)
+
+In scrolling, `SUPER + Ctrl + Left/Right` move the window between columns
+instead. `SUPER + Ctrl + Up/Down` still join a group.
 
 | Key                    | Action                          |
 | ---------------------- | ------------------------------- |

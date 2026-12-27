@@ -16,6 +16,7 @@ return {
 
 | Key           | Default                   |
 | ------------- | ------------------------- |
+| `layout`      | `scrolling`               |
 | `mainMod`     | `SUPER`                   |
 | `terminal`    | `footclient -N \|\| foot` |
 | `fileManager` | `nautilus`                |
@@ -28,6 +29,8 @@ before the rest of the config, so the repo settings would overwrite it.
 
 Free-form tweaks. `hyprland.lua` loads it last, so it wins over the repo
 settings. Any `hl.config`, `hl.bind`, or `hl.window_rule` call works.
+
+Do not set `general.layout` here. Use `constants_local.lua` for that.
 
 ## Templates
 
