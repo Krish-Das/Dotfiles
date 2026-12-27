@@ -11,7 +11,7 @@ Source: `hyprland.lua`. `SUPER` is the main modifier (Windows key).
 | `SUPER + Space`       | Open app launcher                          |
 | `SUPER + X`           | Close window                               |
 | `SUPER + M`           | Exit Hyprland                              |
-| `SUPER + V`           | Toggle cursor clip                         |
+| `SUPER + V`           | Toggle cursor-clip clipboard manager       |
 | `SUPER + Shift + V`   | Toggle clipboard launcher                  |
 | `SUPER + Shift + P`   | Pick color and copy it                     |
 | `SUPER + Alt + Space` | Switch keyboard layout (Dvorak and QWERTY) |

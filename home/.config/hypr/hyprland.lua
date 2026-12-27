@@ -57,6 +57,7 @@ local menu = "fuzzel"
 --
 hl.on("hyprland.start", function()
   hl.exec_cmd("swaybg -i ~/.local/state/wallpaper -m fill") -- wallpaper
+  hl.exec_cmd("cursor-clip-daemon") -- clipboard daemon (cursor-clip)
 end)
 
 -------------------------------
@@ -300,6 +301,7 @@ hl.bind(
 )
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + CTRL + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cursor-clip-toggle"))
 hl.bind(
   mainMod .. " + SHIFT + P",
   hl.dsp.exec_cmd("command -v hyprpicker >/dev/null && hyprpicker -a -n || notify-send 'Hyprpicker missing'")
