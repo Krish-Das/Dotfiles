@@ -41,10 +41,11 @@ hl.config({
 ---- MY PROGRAMS ----
 ---------------------
 
--- Set programs that you use
-local terminal = "footclient -N || foot"
-local fileManager = "nautilus"
-local menu = "fuzzel"
+-- Set programs that you use (defined in constants.lua)
+local constants = require("constants")
+local terminal = constants.terminal
+local fileManager = constants.fileManager
+local menu = constants.menu
 
 -------------------
 ---- AUTOSTART ----
@@ -289,7 +290,7 @@ hl.config({
 ---- KEYBINDINGS ----
 ---------------------
 
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+local mainMod = constants.mainMod -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
