@@ -96,7 +96,7 @@ download_dir = "~/Music/drift"
 # ("Sign in to confirm you're not a bot", age-restricted songs, ...).
 # Examples: "firefox", "chrome", "chromium", "brave", "edge",
 # "firefox:my-profile". Empty means off. Close the browser if reading fails.
-cookies_from_browser = "chromium:~/.config/net.imput.helium/Default"
+cookies_from_browser = ""
 # The streaming client yt-dlp uses to fetch audio URLS.
 stream_client = ""
 
