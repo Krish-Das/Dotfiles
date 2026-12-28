@@ -24,8 +24,12 @@ setopt autocd                 # cd by typing the directory name
 setopt interactivecomments    # allow # comments in interactive shell
 
 # --- Tools ---
+fzf_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/fzf.zsh"
 if (( $+commands[fzf] )); then
-  source <(fzf --zsh)
+  if [[ ! -s $fzf_cache || $commands[fzf] -nt $fzf_cache ]]; then
+    mkdir -p "${fzf_cache:h}" && fzf --zsh >| "$fzf_cache"
+  fi
+  source "$fzf_cache"
 fi
 # eval "$(starship init zsh)"
 
@@ -39,7 +43,12 @@ zsh_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 zstyle ':completion:*' menu no
 eval "$(dircolors -b)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-autoload -Uz compinit && compinit
+autoload -Uz compinit
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qNmh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
 compdef _precommand silent
 
 # --- Plugins ---
