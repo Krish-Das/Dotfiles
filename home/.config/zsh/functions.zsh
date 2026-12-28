@@ -18,8 +18,8 @@ tree() {
   if _has eza; then
     eza -T "$@"
   else
-    _warn "eza is not installed; using ls"
-    command ls "$@"
+    _warn "eza is not installed; using tree"
+    command tree "$@"
   fi
 }
 
