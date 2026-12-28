@@ -135,3 +135,9 @@
   Output = ""
   Tag = ["grim", "screenshot", "region", "annotate", "swappy"]
   command = '''grim -g "$(slurp)" - | swappy -f -'''
+
+[[Snippets]]
+  Description = "list installed foreign packages"
+  Output = ""
+  Tag = ["pacman", "foreign", "packages"]
+  command = '''pacman -Qm'''
