@@ -15,7 +15,7 @@
   Column = 40
   Editor = "nvim"
   Format = "[$description]: $command $tags"
-  SelectCmd = "fzf --ansi --layout=reverse --border --height=90% --pointer=* --cycle --prompt=Snippets:"
+  selectcmd = "fzf --layout=reverse --height=70% --border --delimiter=']: ' --with-nth=1 --preview='printf \"%s\\n\" {2..} | bat -l sh -p --color=always' --preview-window=down,40%,wrap"
   SnippetDirs = []
   SnippetFile = "/home/upsher/.config/pet/snippet.toml"
   SortBy = ""
