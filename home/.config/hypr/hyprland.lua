@@ -58,6 +58,7 @@ local menu = constants.menu
 --
 hl.on("hyprland.start", function()
   hl.exec_cmd("swaybg -i ~/.local/state/wallpaper -m fill") -- wallpaper
+  hl.exec_cmd("keyd-application-mapper -d")
   hl.exec_cmd("cursor-clip-daemon") -- clipboard daemon (cursor-clip)
 end)
 
