@@ -1,0 +1,83 @@
+[[Snippets]]
+  Description = "preview cached packages that can be removed (dry run)"
+  Output = ""
+  Tag = ["paccache", "cache", "cleanup"]
+  command = '''paccache -dk<keep=3>'''
+
+[[Snippets]]
+  Description = "remove cached packages that are no longer installed"
+  Output = ""
+  Tag = ["paccache", "cache", "cleanup"]
+  command = '''sudo paccache -ruk<keep=0>'''
+
+[[Snippets]]
+  Description = "remove old versions of cached packages"
+  Output = ""
+  Tag = ["paccache", "cache", "cleanup"]
+  command = '''sudo paccache -rk<keep=1>'''
+
+[[Snippets]]
+  Description = "remove unused dependencies installed by yay"
+  Output = ""
+  Tag = ["yay", "pacman", "cleanup", "dependencies"]
+  command = '''yay -Yc'''
+
+[[Snippets]]
+  Description = "list all power devices detected by UPower"
+  Output = ""
+  Tag = ["upower", "battery", "power", "devices"]
+  command = '''upower -e'''
+
+[[Snippets]]
+  Description = "show detailed information about a battery"
+  Output = ""
+  Tag = ["upower", "battery", "power"]
+  command = '''upower -i /org/freedesktop/UPower/devices/battery_<battery=BAT0>'''
+
+[[Snippets]]
+  Description = "check whether a commit contains a GPG signature"
+  Output = ""
+  Tag = ["git", "gpg", "signing"]
+  command = "git cat-file commit <commit=HEAD> | rg -c '^gpgsig'"
+
+[[Snippets]]
+  Description = "set the desktop wallpaper"
+  Output = ""
+  Tag = ["swaybg", "wallpaper", "sway"]
+  command = '''swaybg -m <mode=fill> -i <path=~/.local/state/wallpaper>'''
+
+[[Snippets]]
+  Description = "list Hyprland clients in formatted JSON with syntax highlighting"
+  Output = ""
+  Tag = ["hyprland", "hyprctl", "clients", "json"]
+  command = '''hyprctl clients -j | jq | bat -l json'''
+
+[[Snippets]]
+  Description = "capture a screenshot after a delay and send a notification with its path"
+  Output = ""
+  Tag = ["grim", "screenshot", "notify-send", "notifications"]
+  command = '''sleep <delay=3> && f="<dir=$HOME/Pictures/Screenshots>/$(date +%Y%m%d_%H%M%S).png" && if grim "$f"; then notify-send -i "$f" "Screenshot saved" "$f"; else notify-send -u critical "Screenshot failed" "$f"; fi'''
+
+[[Snippets]]
+  Description = "start the OpenCode server with password authentication (password may be saved in shell history)"
+  Output = ""
+  Tag = ["opencode", "server", "authentication"]
+  command = '''OPENCODE_PASSWORD="<password>" opencode serve'''
+
+[[Snippets]]
+  Description = "create a temporary SSH agent with a limited lifetime using the specified key"
+  Output = ""
+  Tag = ["ssha", "ssh", "agent", "keys"]
+  command = '''ssha -t <lifetime=1h> <key=~/.ssh/id_ed25519>'''
+
+[[Snippets]]
+  Description = "list all user-level SSH agent service units, including inactive ones"
+  Output = ""
+  Tag = ["systemd", "ssha", "ssh", "services"]
+  command = "systemctl --user list-units --all 'ssha-*'"
+
+[[Snippets]]
+  Description = "launch Drift with MPV logging enabled"
+  Output = ""
+  Tag = ["drift", "mpv", "logging"]
+  command = '''DRIFT_MPV_ARGS="--log-file=<log=/tmp/drift-mpv.log>" drift'''
