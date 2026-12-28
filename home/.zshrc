@@ -9,8 +9,8 @@
 
 # --- History ---
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=100000
-SAVEHIST=100000
+HISTSIZE=1000000
+SAVEHIST=1000000
 
 setopt hist_ignore_all_dups   # delete old event when a new one is a duplicate
 setopt hist_ignore_space      # skip events that start with a space

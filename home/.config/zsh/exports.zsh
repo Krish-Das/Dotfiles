@@ -1,10 +1,6 @@
 #!/usr/bin/env sh
 # vim:fileencoding=utf-8:ft=sh
 
-# HISTFILE="$XDG_CACHE_HOME/zsh/history"
-HISTSIZE=1000000
-SAVEHIST=1000000
-
 export EDITOR="nvim"
 export TERMINAL="alacritty"
 export EXPLORER="thunar"
