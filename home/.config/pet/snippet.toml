@@ -53,6 +53,18 @@
   command = '''hyprctl clients -j | jq | bat -l json'''
 
 [[Snippets]]
+  Description = "list Hyprland window classes"
+  Output = ""
+  Tag = ["hyprland", "hyprctl", "class"]
+  command = '''hyprctl clients -j | jq -r ".[].class"'''
+
+[[Snippets]]
+  Description = "list Hyprland window classes and titles"
+  Output = ""
+  Tag = ["hyprland", "hyprctl", "class", "title"]
+  command = '''hyprctl clients -j | jq -r ".[] | \"\(.class): \(.title)\""'''
+
+[[Snippets]]
   Description = "capture a screenshot after a delay and send a notification with its path"
   Output = ""
   Tag = ["grim", "screenshot", "notify-send", "notifications"]
