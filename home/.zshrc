@@ -37,6 +37,7 @@ zsh_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 # --- Completion ---
 # Set zstyle before compinit. Run compinit once, before fzf-tab.
 zstyle ':completion:*' menu no
+eval "$(dircolors -b)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 autoload -Uz compinit && compinit
 compdef _precommand silent
