@@ -31,7 +31,6 @@ fi
 
 zsh_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 [ -f "$zsh_dir/prompt.zsh" ] && . "$zsh_dir/prompt.zsh"
-[ -f "$zsh_dir/exports.zsh" ] && . "$zsh_dir/exports.zsh"
 [ -f "$zsh_dir/aliases.zsh" ] && . "$zsh_dir/aliases.zsh"
 [ -f "$zsh_dir/functions.zsh" ] && . "$zsh_dir/functions.zsh"
 
