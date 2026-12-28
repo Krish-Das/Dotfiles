@@ -81,3 +81,57 @@
   Output = ""
   Tag = ["drift", "mpv", "logging"]
   command = '''DRIFT_MPV_ARGS="--log-file=<log=/tmp/drift-mpv.log>" drift'''
+
+[[Snippets]]
+  Description = "screenshot a region to the clipboard"
+  Output = ""
+  Tag = ["grim", "screenshot", "region", "clipboard"]
+  command = '''grim -g "$(slurp -d)" - | wl-copy'''
+
+[[Snippets]]
+  Description = "screenshot a region to a file"
+  Output = ""
+  Tag = ["grim", "screenshot", "region", "file"]
+  command = '''grim -g "$(slurp)" <dir=~/Pictures/Screenshots>/$(date +%Y%m%d_%H%M%S).png'''
+
+[[Snippets]]
+  Description = "screenshot the full screen to a file"
+  Output = ""
+  Tag = ["grim", "screenshot", "fullscreen", "file"]
+  command = '''grim <dir=~/Pictures/Screenshots>/$(date +%Y%m%d_%H%M%S).png'''
+
+[[Snippets]]
+  Description = "screenshot the full screen to the clipboard"
+  Output = ""
+  Tag = ["grim", "screenshot", "fullscreen", "clipboard"]
+  command = '''grim - | wl-copy'''
+
+[[Snippets]]
+  Description = "screenshot a single output"
+  Output = ""
+  Tag = ["grim", "screenshot", "output", "monitor"]
+  command = '''grim -o <output=DP-1> <file=out.png>'''
+
+[[Snippets]]
+  Description = "screenshot the focused window"
+  Output = ""
+  Tag = ["grim", "screenshot", "window", "hyprland"]
+  command = '''grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" <file=win.png>'''
+
+[[Snippets]]
+  Description = "pick a window on the active workspace and screenshot it"
+  Output = ""
+  Tag = ["grim", "screenshot", "window", "hyprland", "slurp"]
+  command = '''grim -g "$(hyprctl clients -j | jq -r '.[] | select(.workspace.id == '"$(hyprctl activeworkspace -j | jq .id)"') | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -r)" <file=win.png>'''
+
+[[Snippets]]
+  Description = "screenshot after a delay"
+  Output = ""
+  Tag = ["grim", "screenshot", "delayed"]
+  command = '''sleep <delay=3> && grim <file=delayed.png>'''
+
+[[Snippets]]
+  Description = "screenshot a region and annotate it"
+  Output = ""
+  Tag = ["grim", "screenshot", "region", "annotate", "swappy"]
+  command = '''grim -g "$(slurp)" - | swappy -f -'''
