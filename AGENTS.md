@@ -92,7 +92,25 @@ across different tools/configs into a single commit just to save time —
 split them so each commit's subject (and, when needed, its short body)
 fully describes it.
 
+## Hyprland keybindings
+
+Put layout-specific keybinds in `home/.config/hypr/layouts.lua`. Put all
+other keybinds in `home/.config/hypr/hyprland.lua`.
+
+In `layouts.lua`, set the dispatcher for each layout that uses the key:
+
+```lua
+{ " + SHIFT + J", master = hl.dsp.layout("togglesplit") },
+```
+
+In `hyprland.lua`, bind a key that works in all layouts:
+
+```lua
+hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
+```
+
 <!-- gitbutler-agent-setup:start -->
+
 ## Version control
 
 - Use GitButler (`but`) for version-control inspection and write operations, including status, diffs, branching, committing, pushing, and history edits.
@@ -125,4 +143,5 @@ fully describes it.
 - Treat checkpoint commits as local savepoints, not final review history.
 - When the user asks you to tidy the history, use GitButler to squash commits, reword commits, and move changes between commits where appropriate.
 - Only tidy unpublished local history unless the user explicitly authorizes changing pushed or shared history.
+
 <!-- gitbutler-agent-setup:end -->
