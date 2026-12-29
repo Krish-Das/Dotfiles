@@ -41,6 +41,12 @@ Item {
       GradientStop {
         position: 0.0
         color: list.atXBeginning ? "white" : "transparent"
+
+        Behavior on color {
+          ColorAnimation {
+            duration: 150
+          }
+        }
       }
       GradientStop {
         position: root.fade
@@ -53,6 +59,12 @@ Item {
       GradientStop {
         position: 1.0
         color: list.atXEnd ? "white" : "transparent"
+
+        Behavior on color {
+          ColorAnimation {
+            duration: 150
+          }
+        }
       }
     }
   }
