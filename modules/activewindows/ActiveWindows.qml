@@ -90,17 +90,18 @@ Item {
         text: "disabled_visible"
       }
 
-      MouseArea {
-        id: mouse
-        anchors.fill: parent
-        hoverEnabled: true
+      HoverHandler {
+        id: hover
         cursorShape: Qt.PointingHandCursor
-        onClicked: windowsModel.focus(button.modelData)
+      }
+
+      TapHandler {
+        onTapped: windowsModel.focus(button.modelData)
       }
 
       // A separate popup window, so the thin bar cannot clip it.
       LazyLoader {
-        active: mouse.containsMouse
+        active: hover.hovered
 
         PopupWindow {
           anchor.item: button
