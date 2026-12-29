@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import "config"
 import "modules/battery" as Battery
 import "modules/statusarea" as StatusArea
+import "modules/windowcount" as WindowCount
 import "modules/workspaces" as Workspaces
 import "theme"
 
@@ -79,7 +80,7 @@ PanelWindow {
     }
 
     RowLayout {
-      spacing: 0
+      spacing: 4
 
       anchors {
         bottom: parent.bottom
@@ -90,6 +91,9 @@ PanelWindow {
 
       Workspaces.Hyprland {
         screen: barWindow.screen
+      }
+
+      WindowCount.WindowCount {
       }
     }
 
