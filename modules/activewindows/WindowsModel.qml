@@ -23,6 +23,7 @@ Scope {
 
   // Returns "" when nothing matches; the view then shows the fallback glyph.
   function iconFor(window) {
+    if (!window) return ""
     DesktopEntries.applications.values // re-evaluate once desktop entries load
     const id = window.wayland?.appId || window.lastIpcObject?.class || ""
     if (!id) return ""
@@ -38,7 +39,7 @@ Scope {
   }
 
   function focus(window) {
-    window.wayland?.activate()
+    window?.wayland?.activate()
   }
 
   readonly property var refreshEvents: [

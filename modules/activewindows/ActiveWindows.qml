@@ -72,7 +72,7 @@ Item {
       width: root.slot
       height: root.slot
       radius: 3
-      color: modelData.activated ? Qt.alpha(Theme.light4, 0.2) : "transparent"
+      color: modelData?.activated ? Qt.alpha(Theme.light4, 0.2) : "transparent"
 
       IconImage {
         id: icon
@@ -125,7 +125,7 @@ Item {
               elide: Text.ElideRight
               textFormat: Text.PlainText
               color: Theme.light4
-              text: button.modelData.title || "Untitled"
+              text: button.modelData?.title || "Untitled"
             }
           }
         }
