@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -15,11 +16,46 @@ Item {
   readonly property int gap: 2
   readonly property int step: slot + gap
   readonly property int maxWidth: 4 * step + slot / 2 // 4.5 icons
+  readonly property int fadeWidth: 20
+  readonly property real fade: Math.min(0.5, fadeWidth / Math.max(1, list.width))
 
   Layout.fillHeight: true
   implicitWidth: list.width
   implicitHeight: list.height
   visible: windowsModel.windows.length > 0
+
+  Rectangle {
+    id: mask
+
+    x: list.x
+    y: list.y
+    width: list.width
+    height: list.height
+    visible: false
+    layer.enabled: true
+    color: "transparent"
+
+    gradient: Gradient {
+      orientation: Gradient.Horizontal
+
+      GradientStop {
+        position: 0.0
+        color: list.atXBeginning ? "white" : "transparent"
+      }
+      GradientStop {
+        position: root.fade
+        color: "white"
+      }
+      GradientStop {
+        position: 1.0 - root.fade
+        color: "white"
+      }
+      GradientStop {
+        position: 1.0
+        color: list.atXEnd ? "white" : "transparent"
+      }
+    }
+  }
 
   WindowsModel {
     id: windowsModel
@@ -31,7 +67,20 @@ Item {
   function reveal() {
     list.forceLayout()
     const index = windowsModel.windows.indexOf(windowsModel.focused)
-    if (index >= 0) list.positionViewAtIndex(index, ListView.Contain)
+    if (index >= 0) {
+      list.positionViewAtIndex(index, ListView.Contain)
+      if (list.contentWidth > list.width) {
+        const itemLeft = index * root.step
+        const itemRight = itemLeft + root.slot
+        const maxX = list.originX + list.contentWidth - list.width
+        let x = list.contentX
+        if (x > list.originX && itemLeft - x < root.fadeWidth)
+          x = itemLeft - root.fadeWidth
+        if (x < maxX && itemRight - x > list.width - root.fadeWidth)
+          x = itemRight - list.width + root.fadeWidth
+        list.contentX = Math.max(list.originX, Math.min(maxX, x))
+      }
+    }
     list.returnToBounds()
   }
 
@@ -59,6 +108,13 @@ Item {
     clip: true
     interactive: false
     boundsBehavior: Flickable.StopAtBounds
+    layer.enabled: contentWidth > width
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskSource: mask
+      maskThresholdMin: 0.5
+      maskSpreadAtMin: 1.0
+    }
 
     model: ScriptModel {
       values: windowsModel.windows
