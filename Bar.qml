@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import "config"
+import "modules/activewindows" as ActiveWindows
 import "modules/battery" as Battery
 import "modules/statusarea" as StatusArea
 import "modules/windowcount" as WindowCount
@@ -94,6 +95,9 @@ PanelWindow {
       }
 
       WindowCount.WindowCount {
+      }
+
+      ActiveWindows.ActiveWindows {
       }
     }
 
