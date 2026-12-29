@@ -105,9 +105,9 @@ Item {
 
         PopupWindow {
           anchor.item: button
-          anchor.edges: Edges.Bottom
-          anchor.gravity: Edges.Bottom
-          anchor.margins.bottom: -8
+          anchor.edges: Edges.Top
+          anchor.gravity: Edges.Top
+          anchor.margins.top: -6
           implicitWidth: tip.width + 16
           implicitHeight: tip.height + 8
           color: "transparent"
