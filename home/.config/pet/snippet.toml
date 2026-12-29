@@ -159,3 +159,9 @@
   Output = ""
   Tag = ["fc-list", "fonts", "clipboard"]
   command = '''fc-list : family | sort -n | fzf -m | wl-copy'''
+
+[[Snippets]]
+  Description = "pick an active media player and stop it"
+  Output = ""
+  Tag = ["playerctl", "fzf", "media", "stop"]
+  command = '''playerctl -l | sort -n | fzf | xargs -I{} playerctl -p {} stop'''
