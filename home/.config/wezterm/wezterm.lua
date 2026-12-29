@@ -54,4 +54,12 @@ c.keys = {
   { key = "L", mods = "CTRL|SHIFT", action = wezterm.action.ShowLauncher },
 }
 
+-- Load local, machine-specific overrides without erroring if missing.
+-- Put your own tweaks in ~/.config/wezterm/overrides.lua (not tracked by git).
+-- The file must return a function that receives the config builder.
+local ok, overrides = pcall(require, "overrides")
+if ok and type(overrides) == "function" then
+  overrides(c)
+end
+
 return c
