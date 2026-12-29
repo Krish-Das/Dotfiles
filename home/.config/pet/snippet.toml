@@ -153,3 +153,9 @@
   Output = ""
   Tag = ["pacman", "foreign", "packages"]
   command = '''pacman -Qm'''
+
+[[Snippets]]
+  Description = "pick font families and copy them to clipboard"
+  Output = ""
+  Tag = ["fc-list", "fonts", "clipboard"]
+  command = '''fc-list : family | sort -n | fzf -m | wl-copy'''
