@@ -56,7 +56,7 @@ the repository is in. The exception is edit mode (`but resolve <commit-id>`), wh
 
 ### Key Implications
 
-1. **No `git checkout`**: You don't switch between branches. All applied branches exist simultaneously in your workspace.
+1. **No `git checkout`**: You don't need to switch between branches. All applied branches exist simultaneously in your workspace.
 
 2. **The `gitbutler/workspace` branch**: With two or more stacks applied, or after `but apply` from the target branch, `HEAD` is this branch, a merge commit containing all applied stacks. Don't interact with it directly - use `but` commands.
 
@@ -101,8 +101,10 @@ but split <commit-id>:<file-id> -m "message"              # Extract a file immed
 IDs are positional and space-separated. `but help cli-ids` has more detail on the basic ID kinds.
 
 **Worktrees**: each active worktree is drawn in `but status` as a lane of its own, nested above the commit the
-worktree rests on — another worktree's commit included, lanes nest recursively — or standing on
-its own below the stacks when it rests outside the workspace. The lane opens with the worktree's
+worktree rests on — except a worktree resting on the tip of a mid-stack branch, whose lane joins
+that branch's header above its commits, and one resting on the tip of another worktree, whose
+lane goes above that whole worktree and joins it on `╭╯`; another worktree's commit included,
+lanes nest recursively — or standing on its own below the stacks when it rests outside the workspace. The lane opens with the worktree's
 uncommitted area, `<id>:@ [uncommitted] {<worktree-name>}`, followed by ordinary branch rows
 for the branch checked out there and the branches below it (a detached `HEAD` shows as an
 anonymous segment) and their commits. The top branch's ID and the worktree's name both name the
@@ -118,7 +120,7 @@ on one discards it in that worktree, and isn't recorded in the oplog, so `but un
 it back. Without a target flag, worktree changes commit or amend to the tip of the worktree's own branch; an explicit target
 commit or branch does not have to be the worktree's own. One operation reads from one worktree
 at a time — a selection mixing worktrees is refused. A worktree's branches are also targets:
-`but commit`, `but move`, and `but pick` with `-b <branch>` place the commit on that branch's tip,
+`but commit`, `but move`, `but pick`, and `but revert` with `-b <branch>` place the commit on that branch's tip,
 and `--below <checked-out-branch-id>` on the tip of the branch the worktree has checked out
 (`--above` it is refused — that is its uncommitted area). `but branch new <name> --above <worktree-branch>`
 creates a branch that becomes the worktree's checked-out branch. `but move <branch> --above <branch>`
@@ -132,7 +134,7 @@ worktree's area ID (`<id>:@`), not `@`; `but uncommit` infers it.
 IDs are the same whichever checkout `but` runs in, and `@` always means the main worktree's
 area. Only what a command falls back to when no location is named depends on it: run from
 inside a linked worktree, a bare `but commit`, `but diff` and `but amend`, and `but squash`
-with `-t` but no sources, take that worktree's changes, while `but commit --empty` and `but pick`
+with `-t` but no sources, take that worktree's changes, while `but commit --empty`, `but pick` and `but revert`
 without a target go on its branch, and a bare `but discard` discards that worktree's changes.
 `but absorb` and `but branch new` without `--above`/`--below` refuse there instead of acting on
 the main worktree, and every such default is refused in a worktree GitButler doesn't manage (its `HEAD` is unusable).
@@ -264,6 +266,8 @@ commands are not.
 - Squash/amend/move/uncommit/discard operations (an amend is listed as `[SQUASH]`)
 - Pull (listed as `[OTHER] Merged upstream`)
 
+A discard that fails isn't recorded, even when some changes are already gone.
+
 ### Using Oplog
 
 ```bash
@@ -295,8 +299,8 @@ Git commands that don't modify state are safe to use:
 
 **Safe (read-only):**
 
-- `git log` - View history
-- `git diff` - See changes against Git revisions and ranges such as `HEAD~1` or `main...HEAD` (prefer `but diff` for CLI IDs; it doesn't take revisions)
+- `git log` - View history with flags `but log` doesn't have (prefer `but log` for anything else)
+- `git diff` - Compare a revision with the working tree, or use flags `but diff` doesn't have (prefer `but diff` for anything else, revisions and ranges included)
 - `git show` - View commits
 - `git blame` - See line history
 - `git reflog` - View reference log
