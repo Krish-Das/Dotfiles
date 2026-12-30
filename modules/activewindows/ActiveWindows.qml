@@ -12,69 +12,12 @@ import qs.theme
 Item {
   id: root
 
-  readonly property int slot: 20
-  readonly property int gap: 2
-  readonly property int step: slot + gap
-  readonly property int maxWidth: 4 * step + slot / 2 // 4.5 icons
-  readonly property int fadeWidth: 20
   readonly property real fade: Math.min(0.5, fadeWidth / Math.max(1, list.width))
-
-  Layout.fillHeight: true
-  implicitWidth: list.width
-  implicitHeight: list.height
-  visible: windowsModel.windows.length > 0
-
-  Rectangle {
-    id: mask
-
-    x: list.x
-    y: list.y
-    width: list.width
-    height: list.height
-    visible: false
-    layer.enabled: true
-    color: "transparent"
-
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-
-      GradientStop {
-        position: 0.0
-        color: list.atXBeginning ? "white" : "transparent"
-
-        Behavior on color {
-          ColorAnimation {
-            duration: 150
-          }
-        }
-      }
-      GradientStop {
-        position: root.fade
-        color: "white"
-      }
-      GradientStop {
-        position: 1.0 - root.fade
-        color: "white"
-      }
-      GradientStop {
-        position: 1.0
-        color: list.atXEnd ? "white" : "transparent"
-
-        Behavior on color {
-          ColorAnimation {
-            duration: 150
-          }
-        }
-      }
-    }
-  }
-
-  WindowsModel {
-    id: windowsModel
-    screen: root.QsWindow.window?.screen ?? null
-    onFocusedChanged: Qt.callLater(root.reveal)
-    onWindowsChanged: Qt.callLater(root.reveal)
-  }
+  readonly property int fadeWidth: 20
+  readonly property int gap: 2
+  readonly property int maxWidth: 4 * step + slot / 2 // 4.5 icons
+  readonly property int slot: 20
+  readonly property int step: slot + gap
 
   function reveal() {
     list.forceLayout()
@@ -101,8 +44,71 @@ Item {
     list.contentX = Math.max(list.originX, Math.min(end, list.contentX + distance))
   }
 
+  Layout.fillHeight: true
+  implicitHeight: list.height
+  implicitWidth: list.width
+  visible: windowsModel.windows.length > 0
+
+  Rectangle {
+    id: mask
+
+    color: "transparent"
+    height: list.height
+    layer.enabled: true
+    visible: false
+    width: list.width
+    x: list.x
+    y: list.y
+
+    gradient: Gradient {
+      orientation: Gradient.Horizontal
+
+      GradientStop {
+        color: list.atXBeginning ? "white" : "transparent"
+        position: 0.0
+
+        Behavior on color {
+          ColorAnimation {
+            duration: 150
+          }
+        }
+      }
+
+      GradientStop {
+        color: "white"
+        position: root.fade
+      }
+
+      GradientStop {
+        color: "white"
+        position: 1.0 - root.fade
+      }
+
+      GradientStop {
+        color: list.atXEnd ? "white" : "transparent"
+        position: 1.0
+
+        Behavior on color {
+          ColorAnimation {
+            duration: 150
+          }
+        }
+      }
+    }
+  }
+
+  WindowsModel {
+    id: windowsModel
+
+    screen: root.QsWindow.window?.screen ?? null
+
+    onFocusedChanged: Qt.callLater(root.reveal)
+    onWindowsChanged: Qt.callLater(root.reveal)
+  }
+
   WheelHandler {
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
     onWheel: event => {
       const delta = event.angleDelta.y || event.angleDelta.x
       root.scrollBy(-delta / 120 * root.step)
@@ -113,37 +119,28 @@ Item {
     id: list
 
     anchors.verticalCenter: parent.verticalCenter
-    width: Math.max(0, Math.min(count * root.step - root.gap, root.maxWidth))
+    boundsBehavior: Flickable.StopAtBounds
+    clip: true
     height: root.slot
+    interactive: false
+    layer.enabled: contentWidth > width
     orientation: ListView.Horizontal
     spacing: root.gap
-    clip: true
-    interactive: false
-    boundsBehavior: Flickable.StopAtBounds
-    layer.enabled: contentWidth > width
-    layer.effect: MultiEffect {
-      maskEnabled: true
-      maskSource: mask
-      maskThresholdMin: 0.5
-      maskSpreadAtMin: 1.0
-    }
-
-    model: ScriptModel {
-      values: windowsModel.windows
-    }
+    width: Math.max(0, Math.min(count * root.step - root.gap, root.maxWidth))
 
     delegate: Rectangle {
       id: button
 
       required property HyprlandToplevel modelData
 
-      width: root.slot
+      color: modelData?.activated ? Qt.alpha(Theme.light4, 0.2) : "transparent"
       height: root.slot
       radius: 3
-      color: modelData?.activated ? Qt.alpha(Theme.light4, 0.2) : "transparent"
+      width: root.slot
 
       IconImage {
         id: icon
+
         anchors.centerIn: parent
         implicitSize: 16
         source: windowsModel.iconFor(button.modelData)
@@ -152,14 +149,15 @@ Item {
 
       Ui.Icon {
         anchors.centerIn: parent
-        visible: !icon.visible
         color: Theme.light4
         font.pixelSize: 16
         text: "disabled_visible"
+        visible: !icon.visible
       }
 
       HoverHandler {
         id: hover
+
         cursorShape: Qt.PointingHandCursor
       }
 
@@ -172,33 +170,43 @@ Item {
         active: hover.hovered
 
         PopupWindow {
-          anchor.item: button
           anchor.edges: Edges.Top
           anchor.gravity: Edges.Top
+          anchor.item: button
           anchor.margins.top: -6
-          implicitWidth: tip.width + 16
-          implicitHeight: tip.height + 8
           color: "transparent"
+          implicitHeight: tip.height + 8
+          implicitWidth: tip.width + 16
           visible: true
 
           Rectangle {
             anchors.fill: parent
-            color: Theme.dark4
             border.color: Theme.dark3
+            color: Theme.dark4
             radius: 3
 
             Ui.Label {
               id: tip
+
               anchors.centerIn: parent
-              width: Math.min(implicitWidth, 360)
-              elide: Text.ElideRight
-              textFormat: Text.PlainText
               color: Theme.light4
+              elide: Text.ElideRight
               text: button.modelData?.title || "Untitled"
+              textFormat: Text.PlainText
+              width: Math.min(implicitWidth, 360)
             }
           }
         }
       }
+    }
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskSource: mask
+      maskSpreadAtMin: 1.0
+      maskThresholdMin: 0.5
+    }
+    model: ScriptModel {
+      values: windowsModel.windows
     }
   }
 }
