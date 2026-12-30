@@ -1,2 +1,2 @@
 ActiveWindows 1.0 ActiveWindows.qml
-WindowsModel 1.0 WindowsModel.qml
+internal ActiveWindowsModel 1.0 ActiveWindowsModel.qml

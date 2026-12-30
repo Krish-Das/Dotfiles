@@ -97,7 +97,7 @@ Item {
     }
   }
 
-  WindowsModel {
+  ActiveWindowsModel {
     id: windowsModel
 
     screen: root.QsWindow.window?.screen ?? null
