@@ -28,8 +28,8 @@ Scope {
   function iconFor(window) {
     if (!window)
       return ""
+    // Re-evaluate once desktop entries load.
     DesktopEntries.applications.values
-    // re-evaluate once desktop entries load
     const id = window.wayland?.appId || window.lastIpcObject?.class || ""
     if (!id)
       return ""
