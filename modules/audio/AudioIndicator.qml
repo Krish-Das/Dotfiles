@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
-import qs.components
-import qs.theme
+import qs.components // qmllint disable unused-imports
 
 Ui.Icon {
   id: audio

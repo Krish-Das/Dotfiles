@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import qs.modules.audio
 import qs.modules.neticon
 import qs.modules.netspeed
-import qs.components
 import qs.theme
 
 Rectangle {

@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import qs.components
+import qs.components // qmllint disable unused-imports
 import qs.theme
 
 Ui.Icon {

@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
-import qs.components
+import qs.components // qmllint disable unused-imports
 import qs.theme
 
 Item {
