@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Networking
 import "Model.js" as Model
+import qs.config
 
 Singleton {
   id: root
@@ -24,7 +25,8 @@ Singleton {
   readonly property var wifiNetwork: wifiDevice?.networks.values.find(n => n.connected) ?? null
   readonly property bool wired: devices.some(d => d.type === DeviceType.Wired && d.connected)
 
-  onWifiNetworkChanged: console.log("wifi", wifiNetwork ? wifiNetwork.signalStrength : "none", typeof (wifiNetwork ? wifiNetwork.signalStrength : 0))
+  onWifiNetworkChanged: if (Config.debug)
+    console.log("wifi", wifiNetwork ? wifiNetwork.signalStrength : "none", typeof (wifiNetwork ? wifiNetwork.signalStrength : 0))
 
   // Clear the warning soon after a portal login or an outage ends.
   Timer {

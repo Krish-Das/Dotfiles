@@ -5,6 +5,7 @@ import Quickshell.Io
 
 Singleton {
   readonly property alias bar: adapter.bar
+  readonly property alias debug: adapter.debug
 
   // qmllint disable unresolved-type
   FileView {
@@ -21,6 +22,7 @@ Singleton {
         property bool autoHide: true
         property int height: 28
       }
+      property bool debug: false
     }
   }
   // qmllint enable unresolved-type

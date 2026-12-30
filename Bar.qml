@@ -115,7 +115,7 @@ PanelWindow {
     }
   }
 
-  // DEBUG: remove once the hang is found
+  // Debug logging, enabled via config.json
   Connections {
     function onHoveringChanged() {
       console.log("[bar]", barWindow.screen?.name, "hovering", barWindow.hovering, "trigger", triggerHover.hovered, "content", contentHover.hovered)
@@ -125,14 +125,15 @@ PanelWindow {
       console.log("[bar]", barWindow.screen?.name, "revealed", barWindow.revealed)
     }
 
+    enabled: Config.debug
     target: barWindow
   }
 
-  // DEBUG: heartbeat. If this stops, the main thread is blocked.
+  // Heartbeat. If this stops while debug logging is enabled, the main thread is blocked.
   Timer {
     interval: 5000
     repeat: true
-    running: true
+    running: Config.debug
 
     onTriggered: console.log("[bar] alive", barWindow.screen?.name, "revealed", barWindow.revealed, "hovering", barWindow.hovering, "timer", hideTimer.running)
   }
