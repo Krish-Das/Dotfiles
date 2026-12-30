@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Networking
-import "Model.js" as Model
+import "NetModel.js" as Model
 import qs.config
 
 Singleton {

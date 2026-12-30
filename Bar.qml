@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.modules.activewindows
 import qs.modules.battery
+import qs.modules.clock
 import qs.modules.statusarea
 import qs.modules.windowcount
 import qs.modules.workspaces
@@ -90,11 +91,11 @@ PanelWindow {
         top: parent.top
       }
 
-      Hyprland {
+      WorkspaceSwitcher {
         screen: barWindow.screen
       }
 
-      WindowCount {
+      WindowCountLabel {
       }
 
       ActiveWindows {

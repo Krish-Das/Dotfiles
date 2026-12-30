@@ -6,7 +6,7 @@ import qs.theme
 RowLayout {
   id: root
 
-  readonly property var rows: Hypr.workspaceRows(screen)
+  readonly property var rows: Workspaces.workspaceRows(screen)
   required property var screen
 
   // Step to the previous or next shown workspace. Stops at both ends.
@@ -16,7 +16,7 @@ RowLayout {
       return
     const t = Math.max(0, Math.min(rows.length - 1, i + dir))
     if (t !== i)
-      Hypr.activateWorkspace(rows[t].id)
+      Workspaces.activateWorkspace(rows[t].id)
   }
 
   spacing: 0
@@ -83,7 +83,7 @@ RowLayout {
       }
 
       TapHandler {
-        onTapped: Hypr.activateWorkspace(cell.modelData.id)
+        onTapped: Workspaces.activateWorkspace(cell.modelData.id)
       }
     }
   }

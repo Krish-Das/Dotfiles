@@ -1,7 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
-import "HyprModel.js" as Model
+import "WorkspaceModel.js" as Model
 
 Singleton {
   readonly property int maxWorkspace: 10

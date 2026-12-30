@@ -33,7 +33,7 @@ Rectangle {
     NetIcon {
     }
 
-    NetworkSpeed {
+    NetSpeedIndicator {
     }
   }
 }

@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { ICON, BARS, signalIcon, netView } = require("./Model.js");
+const { ICON, BARS, signalIcon, netView } = require("./NetModel.js");
 
 const base = {
   wired: false,
