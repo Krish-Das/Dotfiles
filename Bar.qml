@@ -2,13 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import "config"
-import "modules/activewindows" as ActiveWindows
-import "modules/battery" as Battery
-import "modules/statusarea" as StatusArea
-import "modules/windowcount" as WindowCount
-import "modules/workspaces" as Workspaces
-import "theme"
+import qs.config
+import qs.modules.activewindows
+import qs.modules.battery
+import qs.modules.statusarea
+import qs.modules.windowcount
+import qs.modules.workspaces
+import qs.theme
 
 PanelWindow {
   id: barWindow
@@ -90,14 +90,14 @@ PanelWindow {
         top: parent.top
       }
 
-      Workspaces.Hyprland {
+      Hyprland {
         screen: barWindow.screen
       }
 
-      WindowCount.WindowCount {
+      WindowCount {
       }
 
-      ActiveWindows.ActiveWindows {
+      ActiveWindows {
       }
     }
 
@@ -115,10 +115,10 @@ PanelWindow {
         top: parent.top
       }
 
-      StatusArea.StatusArea {
+      StatusArea {
       }
 
-      Battery.BatteryIndicator {
+      BatteryIndicator {
       }
     }
   }

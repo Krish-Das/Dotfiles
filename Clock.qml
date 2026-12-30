@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import "components"
-import "theme"
+import qs.components
+import qs.theme
 
 RowLayout {
   id: clock
