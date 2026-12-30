@@ -46,12 +46,33 @@ local function copy_marked_to_clipboard()
   pipe:close()
 end
 
+local function copy_current_to_clipboard(mode)
+  local image = mode.get_image()
+  if not image then
+    return
+  end
+  local pipe = io.popen("wl-copy", "w")
+  if not pipe then
+    return
+  end
+  local ok = pipe:write(image.path)
+  local closed, code = pipe:close()
+  if ok and (closed == true or closed == 0) then
+    swayimg.text.status = "Copied path: " .. image.path
+  else
+    swayimg.text.status = "Copy failed (" .. tostring(code) .. "): " .. image.path
+  end
+end
+
 for _, mode in ipairs(all_modes) do
   mode.on_key("q", function()
     swayimg.exit()
   end)
   mode.on_key("Delete", function()
     trash(mode)
+  end)
+  mode.on_key("Ctrl-c", function()
+    copy_current_to_clipboard(mode)
   end)
 end
 
