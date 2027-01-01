@@ -1,8 +1,13 @@
 swayimg.text.size = 18
 swayimg.viewer.default_scale = "fill"
 
-local NEXT_KEYS = { "Right", "n" }
-local PREV_KEYS = { "Left", "p" }
+-- Load all images from the folder of the opened file
+swayimg.imagelist.adjacent = true
+
+local NEXT_KEYS = { "Right", "l", "n" }
+local PREV_KEYS = { "Left", "h", "p" }
+local GALLERY_UP_KEYS = { "Up", "k" }
+local GALLERY_DOWN_KEYS = { "Down", "j" }
 
 local all_modes = { swayimg.viewer, swayimg.gallery, swayimg.slideshow }
 local stepping_modes = { swayimg.viewer, swayimg.slideshow }
@@ -90,6 +95,12 @@ swayimg.gallery.on_key(NEXT_KEYS, function()
 end)
 swayimg.gallery.on_key(PREV_KEYS, function()
   swayimg.gallery.select("left")
+end)
+swayimg.gallery.on_key(GALLERY_UP_KEYS, function()
+  swayimg.gallery.select("up")
+end)
+swayimg.gallery.on_key(GALLERY_DOWN_KEYS, function()
+  swayimg.gallery.select("down")
 end)
 
 -- swayimg.viewer.on_image_change(function()
