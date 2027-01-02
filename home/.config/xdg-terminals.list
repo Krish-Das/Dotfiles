@@ -1,0 +1,5 @@
+# Terminal order for xdg-terminal-exec.
+# Apps such as Yazi open in the first valid entry.
+# foot is the default; footclient needs foot-server.socket.
+foot.desktop
+footclient.desktop
