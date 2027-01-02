@@ -37,6 +37,9 @@ image/x-portable-bitmap=swayimg.desktop
 image/x-portable-graymap=swayimg.desktop
 image/x-portable-pixmap=swayimg.desktop
 
+# File manager: Nautilus
+inode/directory=org.gnome.Nautilus.desktop
+
 # Editors and other apps
 x-scheme-handler/t3code=t3code-url-handler.desktop
 x-scheme-handler/vscode=com.visualstudio.code.desktop
