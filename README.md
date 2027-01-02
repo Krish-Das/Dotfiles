@@ -34,3 +34,5 @@ Copy the files in `system/copy/` to `/` as root. This needs `fd` and `sudo`.
 
 1. Set default apps for folders and terminal: [docs/set-default-terminal-app.md](docs/set-default-terminal-app.md)
 2. Hyprland keybindings: [home/.config/hypr/KEYBINDINGS.md](home/.config/hypr/KEYBINDINGS.md)
+3. bin scripts: [bin/README.md](bin/README.md)
+4. util-scripts: [util-scripts/README.md](util-scripts/README.md)
