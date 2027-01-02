@@ -12,8 +12,8 @@ fd foot /usr/share/applications
 # 3. Start the server on demand (only footclient needs this)
 systemctl --user enable --now foot-server.socket
 
-# 4. Set the order (use the names from step 2)
-printf '%s\n' footclient.desktop foot.desktop > ~/.config/xdg-terminals.list
+# 4. Stow the home package to place the list
+cd ~/dots/home && stow home
 
 # 5. Test (use the app ID, not the path)
 gtk-launch yazi
@@ -45,4 +45,4 @@ systemctl --user status foot-server.service
 - `xdg-mime default` in step 6 writes `inode/directory=yazi.desktop` to `~/.config/mimeapps.list`. That file is stowed from `home/.config/mimeapps.list` in this repository, so edit the tracked file instead, or the command will change a tracked file.
 - If `~/.config/hyprland-xdg-terminals.list` exists, it has priority over `xdg-terminals.list`.
 
-To track the list with stow, put it in `~/dots/home/.config/`.
+To check the list after stowing, run `cat ~/.config/xdg-terminals.list`.
