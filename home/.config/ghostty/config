@@ -1,4 +1,4 @@
-# vim:fileencoding=utf-8:ft=conf
+# vim:fileencoding=utf-8:ft=ini
 
 # window-decoration=false
 gtk-titlebar = false
