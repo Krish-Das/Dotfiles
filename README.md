@@ -2,6 +2,8 @@
 
 Personal dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
+![Screenshot](assets/screenshots/20261220_181106.png)
+
 ## Install
 
 Run stow from inside each package. Each package has its own `.stowrc`, and stow only reads it from the current directory.
@@ -28,8 +30,7 @@ Copy the files in `system/copy/` to `/` as root. This needs `fd` and `sudo`.
 - `util-scripts/`: scripts to run when needed, not stowed
 - `system/`: system files (`link/` is linked, `copy/` is installed as root)
 
-Set default apps for folders and terminal: [docs/set-default-terminal-app.md](docs/set-default-terminal-app.md)
+## Guides
 
-Hyprland keybindings: [home/.config/hypr/KEYBINDINGS.md](home/.config/hypr/KEYBINDINGS.md)
-
-![Screenshot](assets/screenshots/20261220_181106.png)
+1. Set default apps for folders and terminal: [docs/set-default-terminal-app.md](docs/set-default-terminal-app.md)
+2. Hyprland keybindings: [home/.config/hypr/KEYBINDINGS.md](home/.config/hypr/KEYBINDINGS.md)
